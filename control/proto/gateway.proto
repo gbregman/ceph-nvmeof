@@ -12,6 +12,12 @@ syntax = "proto3";
 
 option go_package = "github.com/ceph/ceph-nvmeof/lib/go/nvmeof";
 
+enum NamespaceType {
+	ALL = 0;
+	NON_KV = 1;
+	KV = 2;
+}
+
 enum AddressFamily {
 	ipv4 = 0;
 	ipv6 = 1;
@@ -55,6 +61,9 @@ enum DHCHAPControllerKeyOrigin {
 service Gateway {
 	// Creates a namespace from an RBD image
 	rpc namespace_add(namespace_add_req) returns (nsid_status) {}
+
+	// Creates a KV namespace from an RBD image
+	rpc namespace_add_kv(namespace_add_kv_req) returns (nsid_status) {}
 
 	// Creates a subsystem
 	rpc create_subsystem(create_subsystem_req) returns(subsys_status) {}
@@ -127,6 +136,9 @@ service Gateway {
 
 	// Unpins a namespace load balancing group
 	rpc namespace_unpin(namespace_unpin_req) returns (req_status) {}
+
+	// Set KV-exec allow list for KV namespace
+	rpc namespace_set_kv_exec_allowlist(namespace_set_kv_exec_allowlist_req) returns (req_status) {}
 
 	// Adds a host to a subsystem
 	rpc add_host(add_host_req) returns (req_status) {}
@@ -225,6 +237,18 @@ message namespace_add_req {
 	optional EncryptionAlgorithm encryption_algorithm = 19;
 }
 
+message namespace_add_kv_req {
+	string pool_name = 1;
+	string subsystem_nqn = 3;
+	optional uint32 nsid = 4;
+	optional string uuid = 5;
+	optional int32 anagrpid = 6;
+	optional bool no_auto_visible = 7;
+	optional string location = 8;
+	optional string rados_namespace_name = 9;
+	optional uint32 max_value_len = 10;
+}
+
 message namespace_resize_req {
 	string subsystem_nqn = 1;
 	uint32 nsid = 2;
@@ -312,6 +336,12 @@ message namespace_unpin_req {
 	uint32 nsid = 2;
 }
 
+message namespace_set_kv_exec_allowlist_req {
+	string subsystem_nqn = 1;
+	uint32 nsid = 2;
+	repeated string allowlist = 3;
+}
+
 message create_subsystem_req {
 	string subsystem_nqn = 1;
 	string serial_number = 2;
@@ -325,6 +355,7 @@ message create_subsystem_req {
 	optional uint32 port = 10;
 	optional string model_name = 11;
 	optional bool use_group_config_network_masks = 12;
+	optional bool kv = 13;
 }
 
 message delete_subsystem_req {
@@ -411,6 +442,7 @@ message list_namespaces_req {
 	string subsystem = 1;
 	optional uint32 nsid = 2;
 	optional string uuid = 3;
+	optional NamespaceType namespace_type = 4;
 }
 
 message add_host_req {
@@ -607,6 +639,7 @@ message subsystem {
 	optional bool has_dhchap_key = 12;
 	repeated string network_mask = 13;
 	optional bool use_group_config_network_masks = 14;
+	optional bool kv = 15;
 }
 
 message listen_address {
@@ -629,6 +662,7 @@ message namespace {
 	optional bool auto_visible = 8;
 	repeated string hosts = 9;
 	optional string rados_namespace_name = 10;
+	optional bool kv = 11;
 }
 
 message subsystems_info_cli {
@@ -652,6 +686,7 @@ message subsystem_cli {
 	optional bool created_without_key = 12;
 	repeated string network_mask = 13;
 	optional bool use_group_config_network_masks = 14;
+	optional bool kv = 15;
 }
 
 message gateway_info {
@@ -839,6 +874,11 @@ message connections_info {
 	repeated connection connections = 4;
 }
 
+message allowlist_entry {
+	uint32 op_id = 1;
+	optional string binding = 2;
+}
+
 message namespace_cli {
 	reserved 25;
 	reserved "encryption_algorithm";
@@ -869,6 +909,8 @@ message namespace_cli {
 	repeated encryption_entry encryption_entries = 26;
 	optional bool degraded = 27;
 	optional bool pinned = 28;
+	optional bool kv = 29;
+	repeated allowlist_entry allowlist = 30;
 }
 
 message namespaces_info {

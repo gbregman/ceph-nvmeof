@@ -1119,7 +1119,8 @@ class GatewayClient:
             use_group_config_network_masks=args.use_group_config_network_masks,
             port=args.port,
             secure_listeners=args.secure_listeners,
-            model_name=args.model_name)
+            model_name=args.model_name,
+            kv=args.kv)
         try:
             ret = self.stub.create_subsystem(req)
         except Exception as ex:
@@ -1219,9 +1220,14 @@ class GatewayClient:
             if subsystems.status == 0:
                 subsys_list = []
                 created_without_key = False
+                has_kv = False
                 for s in subsystems.subsystems:
                     if s.created_without_key:
                         created_without_key = True
+                        break
+                for s in subsystems.subsystems:
+                    if s.kv:
+                        has_kv = True
                         break
                 for s in subsystems.subsystems:
                     if args.subsystem and args.subsystem != s.nqn:
@@ -1248,6 +1254,8 @@ class GatewayClient:
                                   net_mask]
                     if created_without_key:
                         one_subsys.append("Yes" if s.created_without_key else "No")
+                    if has_kv:
+                        one_subsys.append("Yes" if s.kv else "No")
                     subsys_list.append(one_subsys)
                 if len(subsys_list) > 0:
                     table_format = "fancy_grid" if args.format == "text" else "plain"
@@ -1256,6 +1264,8 @@ class GatewayClient:
                                     "DHCHAP\nKey", "Network\nMask"]
                     if created_without_key:
                         headers_list.append("Created\nWithout Key")
+                    if has_kv:
+                        headers_list.append("KV")
                     subsys_out = tabulate(subsys_list,
                                           headers=headers_list,
                                           tablefmt=table_format)
@@ -1670,6 +1680,9 @@ class GatewayClient:
         argument("--model-name",
                  help="Subsystem model name",
                  required=False),
+        argument("--kv",
+                 help="Create a subsystem for KV (key-value) namespaces",
+                 action='store_true', required=False),
     ]
     subsys_del_args = [
         argument("--subsystem",
@@ -2975,7 +2988,7 @@ class GatewayClient:
         if 4096 % args.block_size > 0:
             self.cli.parser.error("block-size must be a divisor of 4096")
 
-        if args.load_balancing_group < 0:
+        if args.load_balancing_group is not None and args.load_balancing_group < 0:
             self.cli.parser.error("load-balancing-group value must be positive")
         if args.nsid is not None and args.nsid <= 0:
             self.cli.parser.error("nsid value must be positive")
@@ -3068,6 +3081,62 @@ class GatewayClient:
         if args.format == "text" or args.format == "plain":
             if ret.status == 0:
                 out_func(f"Adding namespace {ret.nsid} to {args.subsystem}: Successful")
+                if ret.error_message:
+                    wrn_func(ret.error_message)
+            else:
+                err_func(ret.error_message)
+        elif args.format == "json" or args.format == "yaml":
+            ret_str = json_format.MessageToJson(ret, indent=4,
+                                                including_default_value_fields=True,
+                                                preserving_proto_field_name=True)
+            if args.format == "json":
+                out_func(ret_str)
+            elif args.format == "yaml":
+                obj = json.loads(ret_str)
+                out_func(yaml.dump(obj))
+        elif args.format == "python":
+            return ret
+        else:
+            assert False
+
+        return ret.status
+
+    def ns_add_kv(self, args):
+        """Adds a KV namespace to a subsystem."""
+
+        out_func, err_func, wrn_func = self.get_output_functions(args)
+
+        if args.load_balancing_group is not None and args.load_balancing_group < 0:
+            self.cli.parser.error("load-balancing-group value must be positive")
+        if args.nsid is not None and args.nsid <= 0:
+            self.cli.parser.error("nsid value must be positive")
+        if args.uuid is not None and not GatewayUtils.is_valid_uuid(args.uuid):
+            self.cli.parser.error(f"--uuid value '{args.uuid}' is not a valid UUID "
+                                  f"(expected format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)")
+        if args.max_value_length is not None and args.max_value_length < 0:
+            self.cli.parser.error("max-value-length value must be positive")
+
+        req = pb2.namespace_add_kv_req(pool_name=args.pool,
+                                       subsystem_nqn=args.subsystem,
+                                       nsid=args.nsid,
+                                       uuid=args.uuid,
+                                       anagrpid=args.load_balancing_group,
+                                       no_auto_visible=args.no_auto_visible,
+                                       location=args.location,
+                                       rados_namespace_name=args.rados_namespace,
+                                       max_value_len=args.max_value_length)
+        try:
+            ret = self.stub.namespace_add_kv(req)
+        except Exception as ex:
+            nsid_msg = ""
+            if args.nsid:
+                nsid_msg = f"using NSID {args.nsid} "
+            errmsg = f"Failure adding KV namespace {nsid_msg}to {args.subsystem}"
+            ret = pb2.req_status(status=errno.EINVAL, error_message=f"{errmsg}:\n{ex}")
+
+        if args.format == "text" or args.format == "plain":
+            if ret.status == 0:
+                out_func(f"Adding KV namespace {ret.nsid} to {args.subsystem}: Successful")
                 if ret.error_message:
                     wrn_func(ret.error_message)
             else:
@@ -3290,10 +3359,15 @@ class GatewayClient:
         if not args.subsystem:
             args.subsystem = GatewayUtils.ALL_SUBSYSTEMS
 
+        if show_hosts or show_ns_locations:
+            ns_type = pb2.NamespaceType.ALL
+        else:
+            ns_type = pb2.NamespaceType.NON_KV
+
         try:
             namespaces_info = self.stub.list_namespaces(pb2.list_namespaces_req(
                 subsystem=args.subsystem,
-                nsid=args.nsid, uuid=args.uuid))
+                nsid=args.nsid, uuid=args.uuid, namespace_type=ns_type))
         except Exception as ex:
             namespaces_info = pb2.namespaces_info(
                 status=errno.EINVAL,
@@ -3387,20 +3461,29 @@ class GatewayClient:
                     trash_msg = "\nTrash on delete" if ns.trash_image else ""
                     auto_resize_msg = "\nDisable auto resize" if ns.disable_auto_resize else ""
                     data_pool_msg = ""
+                    if ns.kv and ns_type == pb2.NamespaceType.NON_KV:
+                        err_func(f"Got a KV namespace with ID {ns.nsid}, ignore")
+                        continue
+
                     if ns.rbd_data_pool_name:
                         data_pool_msg = f"\nData pool {ns.rbd_data_pool_name}"
-                    img_path = f"{ns.rbd_pool_name}/{ns.rados_namespace_name}/{ns.rbd_image_name}" \
-                        if ns.rados_namespace_name \
-                        else f"{ns.rbd_pool_name}/{ns.rbd_image_name}"
+                    if ns.rados_namespace_name:
+                        img_path = f"{ns.rbd_pool_name}/{ns.rados_namespace_name}" \
+                                   f"/{ns.rbd_image_name}"
+                    else:
+                        img_path = f"{ns.rbd_pool_name}/{ns.rbd_image_name}"
+                    img_size_str = self.format_size(ns.rbd_image_size)
+                    block_size_str = self.format_size(ns.block_size)
+                    ios_per_s_str = self.get_qos_limit_str_value(ns.rw_ios_per_second)
+                    qos_str = f"{self.get_qos_limit_str_value(ns.rw_mbytes_per_second)}\n" \
+                              f"{self.get_qos_limit_str_value(ns.r_mbytes_per_second)}\n" \
+                              f"{self.get_qos_limit_str_value(ns.w_mbytes_per_second)}"
                     verbose_info = []
                     if args.verbose:
                         verbose_info = [cluster_name]
                         lb_group += f" ({configured_lb_group})"
                     lb_group += pinned_msg
                     location = ns.location if ns.location else "<default>"
-                    qos_str = f"{self.get_qos_limit_str_value(ns.rw_mbytes_per_second)}\n" \
-                              f"{self.get_qos_limit_str_value(ns.r_mbytes_per_second)}\n" \
-                              f"{self.get_qos_limit_str_value(ns.w_mbytes_per_second)}"
                     if show_hosts:
                         namespaces_list.append([subsys_nqn,
                                                 ns.nsid,
@@ -3411,14 +3494,14 @@ class GatewayClient:
                                                 break_string(ns.bdev_name, "-", 2),
                                                 f"{img_path}{data_pool_msg}",
                                                 f"{ro_msg}{trash_msg}{auto_resize_msg}",
-                                                self.format_size(ns.rbd_image_size),
-                                                self.format_size(ns.block_size),
+                                                img_size_str,
+                                                block_size_str,
                                                 break_string(ns.uuid, "-", 3),
                                                 lb_group,
                                                 location,
                                                 visibility,
                                                 encryption,
-                                                self.get_qos_limit_str_value(ns.rw_ios_per_second),
+                                                ios_per_s_str,
                                                 qos_str] + verbose_info)
 
                 if len(namespaces_list) > 0:
@@ -3478,6 +3561,184 @@ class GatewayClient:
                             out_func("No namespaces in any subsystem")
                         else:
                             out_func(f"No namespaces in subsystem {args.subsystem}")
+                if namespaces_info.error_message:
+                    wrn_func(namespaces_info.error_message)
+            else:
+                err_func(namespaces_info.error_message)
+        elif args.format == "json" or args.format == "yaml":
+            ret_str = json_format.MessageToJson(namespaces_info, indent=4,
+                                                including_default_value_fields=True,
+                                                preserving_proto_field_name=True)
+            if args.format == "json":
+                out_func(ret_str)
+            elif args.format == "yaml":
+                obj = json.loads(ret_str)
+                out_func(yaml.dump(obj))
+        elif args.format == "python":
+            return namespaces_info
+        else:
+            assert False
+
+        return namespaces_info.status
+
+    def ns_list_kv(self, args):
+        """Lists KV namespaces on a subsystem."""
+
+        out_func, err_func, wrn_func = self.get_output_functions(args)
+        if args.nsid is not None and args.nsid <= 0:
+            self.cli.parser.error("nsid value must be positive")
+
+        if not args.subsystem:
+            args.subsystem = GatewayUtils.ALL_SUBSYSTEMS
+
+        try:
+            namespaces_info = self.stub.list_namespaces(pb2.list_namespaces_req(
+                subsystem=args.subsystem,
+                nsid=args.nsid, uuid=args.uuid, namespace_type=pb2.NamespaceType.KV))
+        except Exception as ex:
+            namespaces_info = pb2.namespaces_info(
+                status=errno.EINVAL,
+                error_message=f"Failure listing KV namespaces:\n{ex}")
+
+        if args.format == "text" or args.format == "plain":
+            if namespaces_info.status == 0:
+                if args.subsystem != GatewayUtils.ALL_SUBSYSTEMS:
+                    if args.nsid and len(namespaces_info.namespaces) > 1:
+                        err_func(f"Got more than one KV namespace for namespace ID {args.nsid}")
+                    if args.uuid and len(namespaces_info.namespaces) > 1:
+                        err_func(f"Got more than one KV namespace for UUID {args.uuid}")
+                    if namespaces_info.subsystem_nqn != args.subsystem:
+                        err_func(f"Got KV namespaces in subsystem "
+                                 f"{namespaces_info.subsystem_nqn} which is different than the "
+                                 f"requested subsystem {args.subsystem}")
+                        return errno.ENODEV
+                namespaces_list = []
+                has_allowlist = False
+                for ns in namespaces_info.namespaces:
+                    if ns.allowlist:
+                        has_allowlist = True
+                        break
+                for ns in namespaces_info.namespaces:
+                    if args.subsystem == GatewayUtils.ALL_SUBSYSTEMS:
+                        if not ns.ns_subsystem_nqn:
+                            err_func(f"Got KV namespace with ID {ns.nsid} on an unknown subsystem")
+                            subsys_nqn = "<n/a>"
+                        else:
+                            subsys_nqn = ns.ns_subsystem_nqn
+                    else:
+                        if ns.ns_subsystem_nqn and ns.ns_subsystem_nqn != args.subsystem:
+                            err_func(f"Got a KV namespace with ID {ns.nsid} in subsystem "
+                                     f"{ns.ns_subsystem_nqn} which is different than the "
+                                     f"requested one {args.subsystem}")
+                            return errno.ENODEV
+                        subsys_nqn = namespaces_info.subsystem_nqn
+
+                    if args.nsid and args.nsid != ns.nsid:
+                        err_func(f"Failure listing KV namespace {args.nsid}: "
+                                 f"Got KV namespace {ns.nsid} instead")
+                        return errno.ENODEV
+                    if args.uuid and args.uuid != ns.uuid:
+                        err_func(f"Failure listing KV namespace with UUID {args.uuid}: "
+                                 f"Got KV namespace {ns.uuid} instead")
+                        return errno.ENODEV
+                    if not ns.load_balancing_group:
+                        lb_group = "<n/a>"
+                    else:
+                        lb_group = str(ns.load_balancing_group)
+                    if not ns.configured_load_balancing_group:
+                        configured_lb_group = "<n/a>"
+                    else:
+                        configured_lb_group = str(ns.configured_load_balancing_group)
+                        if configured_lb_group != lb_group and args.output != "stdio":
+                            configured_lb_group = "\x1b[7m" + configured_lb_group + "\x1b[27m"
+                    cluster_name = "<n/a>" if not ns.cluster_name else ns.cluster_name
+                    if ns.auto_visible:
+                        visibility = "All Hosts"
+                    else:
+                        visibility = "Restrictive"
+
+                    if not ns.kv:
+                        err_func(f"Got a non-KV namespace with ID {ns.nsid}, ignore")
+                        continue
+
+                    if ns.rados_namespace_name:
+                        rados_path = f"{ns.rbd_pool_name}/{ns.rados_namespace_name}"
+                    else:
+                        rados_path = f"{ns.rbd_pool_name}/(default)"
+                    verbose_info = []
+                    if args.verbose:
+                        verbose_info = [cluster_name]
+                        lb_group += f" ({configured_lb_group})"
+                    location = ns.location if ns.location else "<default>"
+                    allowlist = ""
+                    if has_allowlist:
+                        if ns.allowlist:
+                            for entry in ns.allowlist:
+                                allowlist += f"{entry.op_id}: {entry.binding}".strip()
+                                allowlist += "\n"
+                            allowlist.removesuffix("\n")
+
+                    one_row = [subsys_nqn,
+                               ns.nsid,
+                               break_string(ns.bdev_name, "-", 2),
+                               rados_path,
+                               break_string(ns.uuid, "-", 3),
+                               lb_group,
+                               location,
+                               visibility]
+                    if has_allowlist:
+                        one_row += [allowlist]
+                    one_row += verbose_info
+                    namespaces_list.append(one_row)
+
+                if len(namespaces_list) > 0:
+                    table_format = "fancy_grid" if args.format == "text" else "plain"
+                    verbose_headers = []
+                    configured_txt = ""
+                    if args.verbose:
+                        verbose_headers = ["Cluster\nName"]
+                        configured_txt = "\n(Configured)"
+                    headers = ["NQN",
+                               "NSID",
+                               "KVdev\nName",
+                               "Rados\nNamespace",
+                               "UUID",
+                               "Load\nBalancing\nGroup" + configured_txt,
+                               "Location",
+                               "Visibility"]
+                    if has_allowlist:
+                        headers.append("Allowlist")
+                    headers += verbose_headers
+                    namespaces_out = tabulate(namespaces_list,
+                                              headers=headers,
+                                              tablefmt=table_format)
+                    if args.nsid:
+                        prefix = f"KV namespace {args.nsid} in"
+                    elif args.uuid:
+                        prefix = f"KV namespace with UUID {args.uuid} in"
+                    else:
+                        prefix = "KV namespaces in"
+                    if args.subsystem == GatewayUtils.ALL_SUBSYSTEMS:
+                        out_func(f"{prefix} all subsystems:\n{namespaces_out}")
+                    else:
+                        out_func(f"{prefix} subsystem {args.subsystem}:\n{namespaces_out}")
+                else:
+                    if args.nsid:
+                        if args.subsystem == GatewayUtils.ALL_SUBSYSTEMS:
+                            out_func(f"No KV namespace {args.nsid} in any subsystem")
+                        else:
+                            out_func(f"No KV namespace {args.nsid} in subsystem {args.subsystem}")
+                    elif args.uuid:
+                        if args.subsystem == GatewayUtils.ALL_SUBSYSTEMS:
+                            out_func(f"No KV namespace with UUID {args.uuid} in any subsystem")
+                        else:
+                            out_func(f"No KV namespace with UUID {args.uuid} in subsystem "
+                                     f"{args.subsystem}")
+                    else:
+                        if args.subsystem == GatewayUtils.ALL_SUBSYSTEMS:
+                            out_func("No KV namespaces in any subsystem")
+                        else:
+                            out_func(f"No KV namespaces in subsystem {args.subsystem}")
                 if namespaces_info.error_message:
                     wrn_func(namespaces_info.error_message)
             else:
@@ -4065,6 +4326,47 @@ class GatewayClient:
 
         return ret.status
 
+    def ns_set_kv_exec_allowlist(self, args):
+        """Set KV namespace KV-EXEC allowlist."""
+
+        out_func, err_func, wrn_func = self.get_output_functions(args)
+
+        if args.nsid <= 0:
+            self.cli.parser.error("nsid value must be positive")
+
+        try:
+            ret = self.stub.namespace_set_kv_exec_allowlist(
+                pb2.namespace_set_kv_exec_allowlist_req(subsystem_nqn=args.subsystem,
+                                                        nsid=args.nsid,
+                                                        allowlist=args.allowlist))
+        except Exception as ex:
+            ret = pb2.req_status(status=errno.EINVAL,
+                                 error_message=f"Failure setting KV namespace KV-EXEC "
+                                               f"allowlist\n{ex}")
+
+        if args.format == "text" or args.format == "plain":
+            if ret.status == 0:
+                out_func("Setting KV namespace KV-EXEC allowlist: Successful")
+                if ret.error_message:
+                    wrn_func(ret.error_message)
+            else:
+                err_func(ret.error_message)
+        elif args.format == "json" or args.format == "yaml":
+            ret_str = json_format.MessageToJson(ret, indent=4,
+                                                including_default_value_fields=True,
+                                                preserving_proto_field_name=True)
+            if args.format == "json":
+                out_func(ret_str)
+            elif args.format == "yaml":
+                obj = json.loads(ret_str)
+                out_func(yaml.dump(obj))
+        elif args.format == "python":
+            return ret
+        else:
+            assert False
+
+        return ret.status
+
     ns_common_args = [
         argument("--subsystem",
                  "-n",
@@ -4152,6 +4454,38 @@ class GatewayClient:
                  nargs="+",
                  required=False),
     ]
+    ns_add_kv_args_list = ns_common_args + [
+        argument("--nsid",
+                 help="Namespace ID",
+                 type=int),
+        argument("--uuid",
+                 "-u",
+                 help="UUID"),
+        argument("--pool",
+                 "-p",
+                 help="Rados pool name",
+                 required=True),
+        argument("--rados-namespace",
+                 "-r",
+                 help="Rados namespace name",
+                 required=False),
+        argument("--load-balancing-group",
+                 "-l",
+                 help="Load balancing group",
+                 type=int,
+                 default=0),
+        argument("--no-auto-visible",
+                 help="Make the namespace visible only to specific hosts",
+                 action='store_true',
+                 required=False),
+        argument("--location",
+                 help="Namespace's location",
+                 required=False),
+        argument("--max-value-length",
+                 help="Namespace's max value length",
+                 type=int,
+                 required=False),
+    ]
     ns_del_args_list = ns_common_args + [
         argument("--nsid",
                  help="Namespace ID",
@@ -4172,6 +4506,18 @@ class GatewayClient:
                  required=True),
     ]
     ns_list_args_list = [
+        argument("--subsystem",
+                 "-n",
+                 help="Subsystem NQN",
+                 required=False),
+        argument("--nsid",
+                 help="Namespace ID",
+                 type=int),
+        argument("--uuid",
+                 "-u",
+                 help="UUID"),
+    ]
+    ns_kv_list_args_list = [
         argument("--subsystem",
                  "-n",
                  help="Subsystem NQN",
@@ -4305,10 +4651,19 @@ class GatewayClient:
     ns_unpin_args_list = ns_common_args + [
         argument("--nsid", help="Namespace ID", type=int, required=True),
     ]
+    ns_set_kv_exec_allow_list_args_list = ns_common_args + [
+        argument("--nsid", help="Namespace ID, only KV namespaces are allowed",
+                 type=int, required=True),
+        argument("--allowlist", "-a", nargs="+",
+                 help="Whitespace-separated KV Exec allowlist entries"),
+    ]
     ns_actions = []
     ns_actions.append({"name": "add",
                        "args": ns_add_args_list,
                        "help": "Create a namespace"})
+    ns_actions.append({"name": "add_kv",
+                       "args": ns_add_kv_args_list,
+                       "help": "Create a KV namespace"})
     ns_actions.append({"name": "del",
                        "args": ns_del_args_list,
                        "help": "Delete a namespace"})
@@ -4318,6 +4673,9 @@ class GatewayClient:
     ns_actions.append({"name": "list",
                        "args": ns_list_args_list,
                        "help": "List namespaces"})
+    ns_actions.append({"name": "list_kv",
+                       "args": ns_list_args_list,
+                       "help": "List KV namespaces"})
     ns_actions.append({"name": "get_io_stats",
                        "args": ns_get_io_stats_args_list,
                        "help": "Get I/O stats for namespaces"})
@@ -4357,6 +4715,9 @@ class GatewayClient:
     ns_actions.append({"name": "unpin",
                        "args": ns_unpin_args_list,
                        "help": "Unpin namespace load balancing group"})
+    ns_actions.append({"name": "set_kv_exec_allowlist",
+                       "args": ns_set_kv_exec_allow_list_args_list,
+                       "help": "Set the KV-EXEC allowlist of a KV namespace"})
     ns_choices = get_actions(ns_actions)
 
     @cli.cmd(ns_actions, ["ns"])
@@ -4364,12 +4725,16 @@ class GatewayClient:
         """Namespace commands"""
         if args.action == "add":
             return self.ns_add(args)
+        if args.action == "add_kv":
+            return self.ns_add_kv(args)
         elif args.action == "del":
             return self.ns_del(args)
         elif args.action == "resize":
             return self.ns_resize(args)
         elif args.action == "list":
             return self.ns_list(args, False, False)
+        elif args.action == "list_kv":
+            return self.ns_list_kv(args)
         elif args.action == "get_io_stats":
             return self.ns_get_io_stats(args)
         elif args.action == "change_load_balancing_group":
@@ -4396,6 +4761,8 @@ class GatewayClient:
             return self.ns_refresh_size(args)
         elif args.action == "unpin":
             return self.ns_unpin(args)
+        elif args.action == "set_kv_exec_allowlist":
+            return self.ns_set_kv_exec_allowlist(args)
         if not args.action:
             self.cli.parser.error(f"missing action for namespace command "
                                   f"(choose from {GatewayClient.ns_choices})")
