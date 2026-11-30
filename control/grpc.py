@@ -94,6 +94,16 @@ class BdevStatus:
         self.degraded = degraded
 
 
+class KVdevStatus:
+    def __init__(self, status, error_message, kvdev_name="",
+                 pool=None, rados_namespace_name=None):
+        self.status = status
+        self.error_message = error_message
+        self.kvdev_name = kvdev_name
+        self.pool = pool
+        self.rados_namespace_name = rados_namespace_name
+
+
 class SubsysNetworkInfo:
     def __init__(self, network_masks=None, use_group_conf=False):
         self.network_masks = network_masks or []
@@ -330,12 +340,12 @@ class SubsystemHostAuth:
 
 
 class NamespaceInfo:
-    def __init__(self, subsys, nsid, bdev, uuid, anagrpid, auto_visible, pool, data_pool, image,
+    def __init__(self, subsys, nsid, dev, uuid, anagrpid, auto_visible, pool, data_pool, image,
                  rados_namespace_name, trash_image, read_only, location, auto_resize,
-                 encryption_entries, encryption_algorithm, degraded):
+                 encryption_entries, encryption_algorithm, degraded, kv_type):
         self.subsys = subsys
         self.nsid = nsid
-        self.bdev = bdev
+        self.dev = dev
         self.uuid = uuid
         self.auto_visible = auto_visible
         self.anagrpid = anagrpid
@@ -352,10 +362,11 @@ class NamespaceInfo:
         self.encryption_entries = encryption_entries
         self.encryption_algorithm = encryption_algorithm
         self.degraded = degraded
+        self.kv_type = kv_type
 
     def __str__(self):
         return f"subsys: {self.subsys}, nsid: {self.nsid}, " \
-               f"bdev: {self.bdev}, uuid: {self.uuid}, " \
+               f"dev: {self.dev}, uuid: {self.uuid}, " \
                f"auto_visible: {self.auto_visible}, anagrpid: {self.anagrpid}, " \
                f"pool: {self.pool}, data_pool: {self.data_pool}, image: {self.image}, " \
                f"rados_namespace: {self.rados_namespace_name}, " \
@@ -366,10 +377,11 @@ class NamespaceInfo:
                f"encryption_entries: {self.encryption_entries}, " \
                f"encryption_algorithm: {self.encryption_algorithm}, " \
                f"degraded: {self.degraded}, " \
+               f"kv: {self.kv_type}, " \
                f"hosts: {self.host_list}"
 
     def empty(self) -> bool:
-        if self.bdev or self.uuid:
+        if self.dev or self.uuid:
             return False
         return True
 
@@ -412,6 +424,9 @@ class NamespaceInfo:
     def is_degraded(self) -> bool:
         return self.degraded
 
+    def is_kv(self) -> bool:
+        return self.kv_type
+
     def is_encrypted(self) -> bool:
         for ent in self.encryption_entries:
             if ent.format == pb2.EncryptionFormat.none:
@@ -435,8 +450,8 @@ class NamespaceInfo:
 
 
 class NamespacesLocalList:
-    EMPTY_NAMESPACE = NamespaceInfo(None, None, None, None, 0, False, None, None,
-                                    None, None, False, False, None, False, None, None, False)
+    EMPTY_NAMESPACE = NamespaceInfo(None, None, None, None, 0, False, None, None, None,
+                                    None, False, False, None, False, None, None, False, False)
 
     def __init__(self):
         self.namespace_list = defaultdict(dict)
@@ -457,7 +472,7 @@ class NamespacesLocalList:
             self,
             nqn,
             nsid,
-            bdev,
+            dev,
             uuid,
             anagrpid,
             auto_visible,
@@ -471,20 +486,22 @@ class NamespacesLocalList:
             auto_resize,
             encryption_entries,
             encryption_algorithm,
-            degraded):
-        if not bdev:
-            bdev = GatewayService.find_unique_bdev_name(uuid)
+            degraded,
+            kv_type):
+        if not dev:
+            dev = GatewayService.find_unique_kvdev_name(uuid) if kv_type else \
+                GatewayService.find_unique_bdev_name(uuid)
         with self.namespace_list_lock:
-            self.namespace_list[nqn][nsid] = NamespaceInfo(nqn, nsid, bdev, uuid, anagrpid,
+            self.namespace_list[nqn][nsid] = NamespaceInfo(nqn, nsid, dev, uuid, anagrpid,
                                                            auto_visible, pool, data_pool,
                                                            image, rados_namespace_name,
                                                            trash_image, read_only,
                                                            location, auto_resize,
                                                            encryption_entries,
                                                            encryption_algorithm,
-                                                           degraded)
+                                                           degraded, kv_type)
 
-    def find_namespace(self, nqn, nsid, uuid=None, bdev=None) -> NamespaceInfo:
+    def find_namespace(self, nqn, nsid, uuid=None, dev=None) -> NamespaceInfo:
         with self.namespace_list_lock:
             if nqn is not None and nqn not in self.namespace_list:
                 return NamespacesLocalList.EMPTY_NAMESPACE
@@ -504,9 +521,9 @@ class NamespacesLocalList:
                         if NamespaceInfo.are_uuids_equal(uuid,
                                                          self.namespace_list[one_nqn][ns].uuid):
                             return self.namespace_list[one_nqn][ns]
-                elif bdev:
+                elif dev:
                     for ns in self.namespace_list[one_nqn]:
-                        if bdev == self.namespace_list[one_nqn][ns].bdev:
+                        if dev == self.namespace_list[one_nqn][ns].dev:
                             return self.namespace_list[one_nqn][ns]
 
         return NamespacesLocalList.EMPTY_NAMESPACE
@@ -1118,6 +1135,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
         self.cluster_allocator = get_cluster_allocator(config, self)
         self.subsys_max_ns = {}
         self.subsys_serial = {}
+        self.subsys_kv = {}
         self.subsys_network = {}
         self.subsystems_cache = SubsystemsCache()
         self.host_info = SubsystemHostAuth()
@@ -1635,12 +1653,12 @@ class GatewayService(pb2_grpc.GatewayServicer):
                 if app.strip() in self.allowed_pool_apps:
                     continue
                 if self.verify_pool_applications:
-                    errmsg = f"RBD {pool_type} \"{pool_name}\" has application \"{app}\" " \
+                    errmsg = f"{pool_type} \"{pool_name}\" has application \"{app}\" " \
                              f"enabled, can't {cmd} image {image_path}." \
                              f"{self.allowed_pool_apps_msg}"
                     return BdevStatus(status=errno.EINVAL, error_message=errmsg)
                 else:
-                    wrn_msg = f"RBD {pool_type} \"{pool_name}\" has application \"{app}\" " \
+                    wrn_msg = f"{pool_type} \"{pool_name}\" has application \"{app}\" " \
                               f"enabled, will {cmd} image {image_path} " \
                               f"anyway as pool application verification is disabled." \
                               f"{self.allowed_pool_apps_msg}"
@@ -1824,7 +1842,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
                                                     f"or erasure coded pool")
 
                 pool_app_rc = self.check_pool_applications(rbd_data_pool_name, image_path,
-                                                           "create", "data pool")
+                                                           "create", "RBD data pool")
                 if pool_app_rc.status != 0:
                     self.logger.error(pool_app_rc.error_message)
                     return pool_app_rc
@@ -1832,7 +1850,8 @@ class GatewayService(pb2_grpc.GatewayServicer):
                     wrn_msg = self.append_message(wrn_msg, pool_app_rc.error_message)
                     self.logger.warning(pool_app_rc.error_message)
 
-            pool_app_rc = self.check_pool_applications(rbd_pool_name, image_path, "create", "pool")
+            pool_app_rc = self.check_pool_applications(rbd_pool_name, image_path,
+                                                       "create", "RBD pool")
             if pool_app_rc.status != 0:
                 self.logger.error(pool_app_rc.error_message)
                 return pool_app_rc
@@ -1875,7 +1894,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
                     if actual_data_pool_name and actual_data_pool_name != rbd_data_pool_name:
                         pool_app_rc = self.check_pool_applications(actual_data_pool_name,
                                                                    image_path,
-                                                                   "use", "data pool")
+                                                                   "use", "RBD data pool")
                         if pool_app_rc.status != 0:
                             self.logger.error(pool_app_rc.error_message)
                             return pool_app_rc
@@ -1920,12 +1939,12 @@ class GatewayService(pb2_grpc.GatewayServicer):
                                   error_message=errmsg)
 
             if context:
-                pools_to_check = [(rbd_pool_name, "pool")]
+                pools_to_check = [(rbd_pool_name, "RBD pool")]
                 data_pool_name = self.ceph_utils.get_image_data_pool(rbd_pool_name,
                                                                      rbd_image_name,
                                                                      rados_namespace_name)
                 if data_pool_name and data_pool_name != rbd_pool_name:
-                    pools_to_check.append((data_pool_name, "data pool"))
+                    pools_to_check.append((data_pool_name, "RBD data pool"))
                     if rbd_data_pool_name and data_pool_name != rbd_data_pool_name:
                         msg = f"Passed data pool name \"{rbd_data_pool_name}\" differs from " \
                               f"actual one \"{data_pool_name}\""
@@ -2030,6 +2049,78 @@ class GatewayService(pb2_grpc.GatewayServicer):
                           rbd_image_name=rbd_image_name,
                           rados_namespace_name=rados_namespace_name, trash_image=trash_image)
 
+    def create_kvdev(self, anagrp: int, name, uuid, pool_name,
+                     rados_namespace_name, max_value_len, context, peer_msg=""):
+        """Creates a kvdev."""
+
+        assert self.rpc_lock.locked(), "RPC is unlocked when calling create_kvdev()"
+        assert pool_name, "Missing pool name"
+
+        wrn_msg = ""
+        path = f"{pool_name}/{rados_namespace_name}" \
+            if rados_namespace_name else f"{pool_name}/(default)"
+
+        self.logger.info(f"Received request to create kvdev {name} in"
+                         f" {path}, context={context}{peer_msg}")
+
+        rc = self.ceph_utils.pool_exists(pool_name)
+        if not rc:
+            return KVdevStatus(status=errno.ENODEV,
+                               error_message=f"Pool {pool_name} doesn't exist")
+
+        if context:
+            pools_to_check = [(pool_name, "Rados pool")]
+            for pool_entry in pools_to_check:
+                pool_app_rc = self.check_pool_applications(pool_entry[0], path,
+                                                           "use", pool_entry[1])
+                if pool_app_rc.status != 0:
+                    self.logger.error(pool_app_rc.error_message)
+                    return KVdevStatus(status=pool_app_rc.status,
+                                       error_message=pool_app_rc.error_message)
+                if pool_app_rc.error_message:
+                    wrn_msg = self.append_message(wrn_msg, pool_app_rc.error_message)
+                    self.logger.warning(pool_app_rc.error_message)
+
+        cluster_name = None
+        try:
+            cluster_name = self.cluster_allocator.get_cluster(anagrp)
+            kvdev_name = self.spdk_rpc_client.kvdev_rados_create(
+                name=name,
+                cluster_name=cluster_name,
+                namespace=rados_namespace_name,
+                pool_name=pool_name,
+                uuid=uuid,
+                max_value_len=max_value_len,
+            )
+            with self.shared_state_lock:
+                self.bdev_cluster[name] = cluster_name
+            self.logger.debug(f"create_kvdev: {kvdev_name}, cluster_name {cluster_name}")
+        except Exception as ex:
+            if cluster_name is not None:
+                self.cluster_allocator.put_cluster(cluster_name)
+            errmsg = f"create_kvdev {name} failed"
+            self.logger.exception(errmsg)
+            errmsg = f"{errmsg} with:\n{ex}"
+            resp = self.parse_json_exeption(ex)
+            status = errno.ENODEV
+            if resp:
+                status = resp["code"]
+                errmsg = resp['message']
+            return KVdevStatus(status=status, error_message=errmsg)
+
+        # Just in case SPDK failed with no exception
+        if not kvdev_name:
+            errmsg = f"Can't create kvdev {name}"
+            self.logger.error(errmsg)
+            return KVdevStatus(status=errno.ENODEV, error_message=errmsg)
+
+        assert name == kvdev_name, f"Created kvdev name {kvdev_name} differs " \
+                                   f"from requested name {name}"
+
+        return KVdevStatus(status=0, error_message=wrn_msg, kvdev_name=name,
+                           pool=pool_name,
+                           rados_namespace_name=rados_namespace_name)
+
     def resize_rbd_bdev(self, bdev_name, new_size, peer_msg=""):
         """Resizes an RBD bdev."""
 
@@ -2131,6 +2222,38 @@ class GatewayService(pb2_grpc.GatewayServicer):
 
         return pb2.req_status(status=0, error_message="")
 
+    def delete_kvdev(self, kvdev_name, peer_msg=""):
+        """Deletes a kvdev."""
+
+        assert self.rpc_lock.locked(), "RPC is unlocked when calling delete_kvdev()"
+
+        self.logger.info(f"Received request to delete kvdev {kvdev_name}{peer_msg}")
+        try:
+            ret = self.spdk_rpc_client.kvdev_rados_delete(name=kvdev_name)
+            with self.shared_state_lock:
+                cluster = self.bdev_cluster[kvdev_name]
+            self.logger.debug(f"to delete_kvdev {kvdev_name} cluster {cluster} ")
+            self.cluster_allocator.put_cluster(cluster)
+            self.logger.debug(f"delete_kvdev {kvdev_name}: {ret}")
+        except Exception as ex:
+            errmsg = f"Failure deleting kvdev {kvdev_name}"
+            self.logger.exception(errmsg)
+            errmsg = f"{errmsg}:\n{ex}"
+            resp = self.parse_json_exeption(ex)
+            status = errno.EINVAL
+            if resp:
+                status = resp["code"]
+                errmsg = f"Failure deleting kvdev {kvdev_name}: {resp['message']}"
+            return pb2.req_status(status=status, error_message=errmsg)
+
+        # Just in case SPDK failed with no exception
+        if not ret:
+            errmsg = f"Failure deleting kvdev {kvdev_name}"
+            self.logger.error(errmsg)
+            return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
+
+        return pb2.req_status(status=0, error_message="")
+
     def get_peer_message(self, context) -> str:
         if not context:
             return ""
@@ -2171,6 +2294,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
             f"use group config network masks: {request.use_group_config_network_masks}, "
             f"port: {request.port}, "
             f"secure listeners: {request.secure_listeners}, model name: {request.model_name}, "
+            f"kv: {request.kv}, "
             f"context: {context}{peer_msg}")
 
         if not request.enable_ha:
@@ -2361,6 +2485,8 @@ class GatewayService(pb2_grpc.GatewayServicer):
                 self.logger.debug(f"create_subsystem {request.subsystem_nqn}: {ret}")
                 self.subsys_max_ns[request.subsystem_nqn] = request.max_namespaces
                 self.subsys_serial[request.subsystem_nqn] = request.serial_number
+                if request.kv:
+                    self.subsys_kv[request.subsystem_nqn] = True
                 self.subsys_network[request.subsystem_nqn] = SubsysNetworkInfo(
                     network_masks=list(request.network_mask),
                     use_group_conf=request.use_group_config_network_masks)
@@ -3619,10 +3745,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
         if nsid:
             nsid_msg = f" using ID {nsid}"
 
-        if not subsystem_nqn:
-            errmsg = "Failure adding namespace, missing subsystem NQN"
-            self.logger.error(errmsg)
-            return pb2.nsid_status(status=errno.EINVAL, error_message=errmsg)
+        assert subsystem_nqn, "Missing subsystem NQN"
 
         add_namespace_error_prefix = f"Failure adding namespace{nsid_msg} to {subsystem_nqn}"
 
@@ -3641,6 +3764,12 @@ class GatewayService(pb2_grpc.GatewayServicer):
             errmsg = f"{add_namespace_error_prefix}: No such subsystem"
             self.logger.error(errmsg)
             return pb2.nsid_status(status=errno.ENOENT, error_message=errmsg)
+
+        if subsystem_nqn in self.subsys_kv and self.subsys_kv[subsystem_nqn]:
+            errmsg = (f"{add_namespace_error_prefix}: "
+                      f"Subsystem is a KV subsystem, only KV namespaces can be added to it")
+            self.logger.error(errmsg)
+            return pb2.nsid_status(status=errno.EINVAL, error_message=errmsg)
 
         subsys_max_ns = 0
         if subsystem_nqn in self.subsys_max_ns:
@@ -3694,8 +3823,8 @@ class GatewayService(pb2_grpc.GatewayServicer):
                 "anagrpid": abs(anagrpid),
                 "uuid": uuid,
                 "no_auto_visible": not auto_visible,
+                "ptpl_file": "PTPL",
             }
-            namespace_param["ptpl_file"] = "PTPL"
             nsid = self.spdk_rpc_client.nvmf_subsystem_add_ns(
                 nqn=subsystem_nqn,
                 namespace=namespace_param,
@@ -3710,7 +3839,8 @@ class GatewayService(pb2_grpc.GatewayServicer):
                                                             location, auto_resize,
                                                             encryption_entries,
                                                             encryption_algorithm,
-                                                            degraded)
+                                                            degraded,
+                                                            False)
             anagrpid = abs(anagrpid)
             self.logger.debug(f"subsystem_add_ns: {nsid}")
             self.ana_grp_ns_load[anagrpid] += 1
@@ -3739,9 +3869,138 @@ class GatewayService(pb2_grpc.GatewayServicer):
 
         return pb2.nsid_status(nsid=nsid, status=0, error_message="")
 
-    def find_unique_bdev_name(uuid) -> str:
+    def create_kv_namespace(self, subsystem_nqn, kvdev_name, nsid, anagrpid, uuid,
+                            auto_visible, pool, rados_namespace_name, location, context):
+        """Adds a KV namespace to a subsystem."""
+
+        assert self.rpc_lock.locked(), "RPC is unlocked when calling create_kv_namespace()"
+        if context and not self.omap_lock.write_locked_by_me():
+            with self.omap_lock.changes_lock:
+                assert False, \
+                    f"OMAP is unlocked when calling create_kv_namespace()\n" \
+                    f"in thread: {threading.get_native_id()}. Locked by: " \
+                    f"{self.omap_lock.locked_by}, with cookie: {self.omap_lock.lock_cookie}, " \
+                    f"locked: {self.omap_lock.is_exclusively_locked()}"
+
+        nsid_msg = ""
+        if nsid:
+            nsid_msg = f" using ID {nsid}"
+
+        assert subsystem_nqn, "Missing subsystem NQN"
+
+        add_kv_namespace_error_prefix = f"Failure adding KV namespace{nsid_msg} to {subsystem_nqn}"
+
+        peer_msg = self.get_peer_message(context)
+        rados_msg = f"Rados pool {pool}/(default), " if not rados_namespace_name \
+                    else f"Rados namespace {pool}/{rados_namespace_name}, "
+        self.logger.info(f"Received request to add {kvdev_name} to {subsystem_nqn} with load "
+                         f"balancing group id {anagrpid}{nsid_msg}, "
+                         f"auto_visible: {auto_visible}, "
+                         f"{rados_msg}context: {context}{peer_msg}")
+
+        if subsystem_nqn not in self.subsys_serial:
+            errmsg = f"{add_kv_namespace_error_prefix}: No such subsystem"
+            self.logger.error(errmsg)
+            return pb2.nsid_status(status=errno.ENOENT, error_message=errmsg)
+
+        if subsystem_nqn not in self.subsys_kv or not self.subsys_kv[subsystem_nqn]:
+            errmsg = (f"{add_kv_namespace_error_prefix}: "
+                      f"Subsystem is not a KV subsystem, only non-KV namespaces "
+                      f"can be added to it")
+            self.logger.error(errmsg)
+            return pb2.nsid_status(status=errno.EINVAL, error_message=errmsg)
+
+        subsys_max_ns = 0
+        if subsystem_nqn in self.subsys_max_ns:
+            subsys_max_ns = self.subsys_max_ns[subsystem_nqn]
+
+        if abs(anagrpid) > subsys_max_ns:
+            errmsg = f"{add_kv_namespace_error_prefix}: Group ID {abs(anagrpid)} is bigger than " \
+                     f"configured maximum {subsys_max_ns}"
+            self.logger.error(errmsg)
+            return pb2.nsid_status(status=errno.EINVAL, error_message=errmsg)
+
+        if GatewayUtils.is_discovery_nqn(subsystem_nqn):
+            errmsg = f"{add_kv_namespace_error_prefix}: Can't add KV namespaces " \
+                     f"to a discovery subsystem"
+            self.logger.error(errmsg)
+            return pb2.nsid_status(status=errno.EINVAL, error_message=errmsg)
+
+        if nsid and nsid > subsys_max_ns:
+            errmsg = f"{add_kv_namespace_error_prefix}: Requested ID {nsid} is bigger than " \
+                     f"the maximal one ({subsys_max_ns})"
+            self.logger.error(errmsg)
+            return pb2.req_status(status=errno.E2BIG, error_message=errmsg)
+
+        ns_count = self.subsystem_nsid_bdev_and_uuid.get_namespace_count(subsystem_nqn, None, 0)
+        if ns_count >= subsys_max_ns:
+            errmsg = f"{add_kv_namespace_error_prefix}: Subsystem's maximal number of " \
+                     f"namespaces ({subsys_max_ns}) has already been reached"
+            self.logger.error(errmsg)
+            return pb2.req_status(status=errno.E2BIG, error_message=errmsg)
+
+        ns_count = self.subsystem_nsid_bdev_and_uuid.get_namespace_count(None, None, 0)
+        if ns_count >= self.max_namespaces:
+            errmsg = f"{add_kv_namespace_error_prefix}: Maximal number of namespaces " \
+                     f"({self.max_namespaces}) has already been reached"
+            self.logger.error(errmsg)
+            return pb2.req_status(status=errno.E2BIG, error_message=errmsg)
+
+        try:
+            nsid = self.spdk_rpc_client.nvmf_subsystem_add_kv_ns(
+                nqn=subsystem_nqn,
+                kvdev_name=kvdev_name,
+                nsid=nsid,
+                anagrpid=abs(anagrpid),
+                uuid=uuid,
+            )
+            self.subsystem_nsid_bdev_and_uuid.add_namespace(subsystem_nqn, nsid,
+                                                            kvdev_name, uuid,
+                                                            anagrpid, auto_visible,
+                                                            pool, None,
+                                                            None,
+                                                            rados_namespace_name,
+                                                            False, False,
+                                                            location, False,
+                                                            [],
+                                                            None,
+                                                            False,
+                                                            True)
+            anagrpid = abs(anagrpid)
+            self.logger.debug(f"subsystem_add_ns: {nsid}")
+            self.ana_grp_ns_load[anagrpid] += 1
+            if anagrpid in self.ana_grp_subs_load:
+                if subsystem_nqn in self.ana_grp_subs_load[anagrpid]:
+                    self.ana_grp_subs_load[anagrpid][subsystem_nqn] += 1
+                else:
+                    self.ana_grp_subs_load[anagrpid][subsystem_nqn] = 1
+            else:
+                self.ana_grp_subs_load[anagrpid][subsystem_nqn] = 1
+        except Exception as ex:
+            self.logger.exception(add_kv_namespace_error_prefix)
+            errmsg = f"{add_kv_namespace_error_prefix}:\n{ex}"
+            resp = self.parse_json_exeption(ex)
+            status = errno.EINVAL
+            if resp:
+                status = resp["code"]
+                errmsg = f"{add_kv_namespace_error_prefix}: {resp['message']}"
+            self.subsystem_nsid_bdev_and_uuid.remove_namespace(subsystem_nqn, nsid)
+            return pb2.nsid_status(status=status, error_message=errmsg)
+
+        # Just in case SPDK failed with no exception
+        if not nsid:
+            self.logger.error(add_kv_namespace_error_prefix)
+            return pb2.nsid_status(status=errno.EINVAL, error_message=add_kv_namespace_error_prefix)
+
+        return pb2.nsid_status(nsid=nsid, status=0, error_message="")
+
+    def find_unique_bdev_name(uuid: str) -> str:
         assert uuid, "Got an empty UUID"
         return f"bdev_{uuid}"
+
+    def find_unique_kvdev_name(uuid: str) -> str:
+        assert uuid, "Got an empty UUID"
+        return f"kvdev_{uuid}"
 
     def set_ana_state(self, request, context=None):
         return self.execute_grpc_function(self.set_ana_state_safe, request, context)
@@ -3786,12 +4045,12 @@ class GatewayService(pb2_grpc.GatewayServicer):
                                 continue
 
                             with self.shared_state_lock:
-                                cluster = self.bdev_cluster.get(ns_info.bdev)
+                                cluster = self.bdev_cluster.get(ns_info.dev)
 
                             if not cluster:
                                 set_ana_status = errno.ENOKEY
                                 raise Exception(f"can not find cluster context name"
-                                                f" for bdev {ns_info.bdev}")
+                                                f" for bdev {ns_info.dev}")
                             if cluster in awaited_cluster_contexts:
                                 continue
 
@@ -4214,8 +4473,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
                     raise
                 except Exception:
                     self.logger.exception(f"Got exception while trying to delete bdev {bdev_name}")
-                errmsg = f"Failure adding namespace {nsid_msg}to {request.subsystem_nqn}: " \
-                         f"{ret_ns.error_message}"
+                errmsg = ret_ns.error_message
                 self.logger.error(errmsg)
                 if ret_bdev.trash_image:
                     self.delete_rbd_image(ret_bdev.rbd_pool, ret_bdev.rbd_image_name,
@@ -4260,6 +4518,176 @@ class GatewayService(pb2_grpc.GatewayServicer):
         """Adds a namespace to a subsystem."""
         err_prefix = f"Failure adding namespace to {request.subsystem_nqn}: "
         return self.execute_grpc_function(self.namespace_add_safe, request, context, err_prefix)
+
+    def namespace_add_kv_safe(self, request, context):
+        """Adds a KV namespace to a subsystem."""
+
+        assert self.rpc_lock.locked(), "RPC is unlocked when calling namespace_add_kv_safe()"
+
+        if not request.subsystem_nqn:
+            errmsg = "Failure adding KV namespace, missing subsystem NQN"
+            self.logger.error(errmsg)
+            return pb2.nsid_status(status=errno.EINVAL, error_message=errmsg)
+
+        loc_grps_list = []
+        wrn_msg = ""
+        anagrp = 0
+        peer_msg = self.get_peer_message(context)
+        nsid_msg = f"{request.nsid} " if request.nsid else ""
+        loc_msg = f'"{request.location}"' if request.location else '""'
+        rados_namespace_msg = ""
+        if request.rados_namespace_name:
+            rados_namespace_msg = f"rados_namespace_name: {request.rados_namespace_name}, "
+        self.logger.info(f"Received request to add KV namespace {nsid_msg}to "
+                         f"{request.subsystem_nqn}, ana group {request.anagrpid}, "
+                         f"no_auto_visible: {request.no_auto_visible}, "
+                         f"location: {loc_msg}, "
+                         f"{rados_namespace_msg}"
+                         f"max_value_len: {request.max_value_len}, context: {context}{peer_msg}")
+
+        if not request.uuid:
+            request.uuid = str(uuid.uuid4())
+        elif not GatewayUtils.is_valid_uuid(request.uuid):
+            errmsg = (f"Failure adding KV namespace {nsid_msg}to {request.subsystem_nqn}: "
+                      f"Invalid UUID '{request.uuid}' "
+                      f"(expected format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)")
+            self.logger.error(errmsg)
+            return pb2.nsid_status(status=errno.EINVAL, error_message=errmsg)
+
+        if context:
+            if request.HasField("anagrpid"):
+                if request.anagrpid == GatewayService.MAINTENANCE_ANA_GROUP:
+                    errmsg = f"Failure adding KV namespace {nsid_msg}to {request.subsystem_nqn}: " \
+                             f"Load balancing group {GatewayService.MAINTENANCE_ANA_GROUP} " \
+                             f"is reserved"
+                    self.logger.error(errmsg)
+                    return pb2.nsid_status(status=errno.EINVAL, error_message=errmsg)
+
+        if context:
+            self.ceph_utils.get_number_created_gateways(self.gateway_pool,
+                                                        self.gateway_group, True)
+            loc_grps_list = self.ceph_utils.get_ana_grp_list_per_location(request.location)
+            if len(loc_grps_list) == 0:
+                errmsg = f"Failure adding KV namespace {nsid_msg}to {request.subsystem_nqn}: " \
+                         f"Invalid location {request.location}"
+                self.logger.error(errmsg)
+                return pb2.nsid_status(status=errno.ENODEV, error_message=errmsg)
+            if request.anagrpid == 0:
+                _, anagrp = \
+                    self.rebalance.find_min_loaded_group_in_subsys(request.subsystem_nqn,
+                                                                   loc_grps_list)
+                request.anagrpid = anagrp
+            else:
+                # If an explicit load balancing group was passed, make sure it exists
+                if request.anagrpid not in loc_grps_list:
+                    self.logger.debug(f"Load balancing groups: {loc_grps_list}")
+                    errmsg = f"Failure adding KV namespace {nsid_msg}to " \
+                             f"{request.subsystem_nqn}: Load balancing group " \
+                             f"{request.anagrpid} doesn't exist"
+                    self.logger.error(errmsg)
+                    return pb2.nsid_status(status=errno.ENODEV, error_message=errmsg)
+
+            if request.nsid:
+                ns = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
+                                                                      request.nsid)
+                if not ns.empty():
+                    errmsg = f"Failure adding KV namespace, ID {request.nsid} is already in use"
+                    self.logger.error(errmsg)
+                    return pb2.nsid_status(status=errno.EEXIST, error_message=errmsg)
+
+            ns = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
+                                                                  None, request.uuid)
+            if not ns.empty():
+                errmsg = f"Failure adding KV namespace, UUID {request.uuid} is already in use"
+                self.logger.error(errmsg)
+                return pb2.nsid_status(status=errno.EEXIST, error_message=errmsg)
+
+        anagrp = request.anagrpid
+        assert anagrp != 0, "Chosen load balancing group is 0"
+        kvdev_name = GatewayService.find_unique_kvdev_name(request.uuid)
+        omap_lock = self.omap_lock.get_omap_lock_to_use(context)
+        with omap_lock:
+            ret_kvdev = self.create_kvdev(abs(anagrp), kvdev_name, request.uuid,
+                                          request.pool_name,
+                                          request.rados_namespace_name,
+                                          request.max_value_len,
+                                          context, peer_msg)
+            if ret_kvdev.status != 0:
+                errmsg = f"Failure adding KV namespace {nsid_msg}to {request.subsystem_nqn}: " \
+                         f"{ret_kvdev.error_message}"
+                self.logger.error(errmsg)
+                # Delete the bdev unless there was one already there, just to be on the safe side
+                if ret_kvdev.status != errno.EEXIST:
+                    try:
+                        ret_del = self.delete_kvdev(kvdev_name, peer_msg=peer_msg)
+                        self.logger.debug(f"delete_kvdev({kvdev_name}): {ret_del.status}")
+                    except AssertionError:
+                        self.logger.exception(
+                            f"Got an assert while trying to delete kvdev {kvdev_name}")
+                        raise
+                    except Exception:
+                        self.logger.exception(
+                            f"Got exception while trying to delete kvdev {kvdev_name}")
+                return pb2.nsid_status(status=ret_kvdev.status, error_message=errmsg)
+
+            if ret_kvdev.error_message:
+                wrn_msg = self.append_message(wrn_msg, ret_kvdev.error_message)
+
+            ret_ns = self.create_kv_namespace(request.subsystem_nqn, kvdev_name,
+                                              request.nsid, anagrp, request.uuid,
+                                              not request.no_auto_visible,
+                                              ret_kvdev.pool,
+                                              ret_kvdev.rados_namespace_name,
+                                              request.location,
+                                              context)
+            if ret_ns.status == 0 and request.nsid and ret_ns.nsid != request.nsid:
+                errmsg = f"Returned ID {ret_ns.nsid} differs from requested one {request.nsid}"
+                self.logger.error(errmsg)
+                ret_ns.status = errno.ENODEV
+                ret_ns.error_message = errmsg
+
+            if ret_ns.status != 0:
+                try:
+                    ret_del = self.delete_kvdev(kvdev_name, peer_msg=peer_msg)
+                    if ret_del.status != 0:
+                        self.logger.warning(f"Failure {ret_del.status} deleting kvdev "
+                                            f"{kvdev_name}: {ret_del.error_message}")
+                except AssertionError:
+                    self.logger.exception(f"Got an assert while trying to delete "
+                                          f"kvdev {kvdev_name}")
+                    raise
+                except Exception:
+                    self.logger.exception(f"Got exception while trying to delete "
+                                          f"kvdev {kvdev_name}")
+                errmsg = ret_ns.error_message
+                self.logger.error(errmsg)
+                return pb2.nsid_status(status=ret_ns.status, error_message=errmsg)
+
+            if context:
+                # Update gateway state
+                request.nsid = ret_ns.nsid
+                try:
+                    json_req = json_format.MessageToJson(
+                        request, preserving_proto_field_name=True,
+                        including_default_value_fields=True)
+                    self.gateway_state.add_kv_namespace(request.subsystem_nqn,
+                                                        ret_ns.nsid, json_req)
+                except Exception as ex:
+                    errmsg = f"Error persisting KV namespace {nsid_msg}on {request.subsystem_nqn}"
+                    self.logger.exception(errmsg)
+                    errmsg = f"{errmsg}:\n{ex}"
+                    try:
+                        ret_del = self.delete_kvdev(kvdev_name, peer_msg=peer_msg)
+                    except Exception:
+                        pass
+                    return pb2.nsid_status(status=errno.EINVAL, error_message=errmsg)
+
+        return pb2.nsid_status(status=0, error_message=wrn_msg, nsid=ret_ns.nsid)
+
+    def namespace_add_kv(self, request, context=None):
+        """Adds a KV namespace to a subsystem."""
+        err_prefix = f"Failure adding KV namespace to {request.subsystem_nqn}: "
+        return self.execute_grpc_function(self.namespace_add_kv_safe, request, context, err_prefix)
 
     def namespace_change_load_balancing_group_safe(self, request, context,
                                                    persistent=False, maintenance=False):
@@ -4325,7 +4753,10 @@ class GatewayService(pb2_grpc.GatewayServicer):
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
             ns_entry = None
-            ns_key = GatewayState.build_namespace_key(request.subsystem_nqn, request.nsid)
+            if find_ret.is_kv():
+                ns_key = GatewayState.build_kv_namespace_key(request.subsystem_nqn, request.nsid)
+            else:
+                ns_key = GatewayState.build_namespace_key(request.subsystem_nqn, request.nsid)
             if context:
                 # notice that the local state might not be up to date in case we're in the
                 # middle of update() but as the context is not None, we are not in an update(),
@@ -4333,8 +4764,12 @@ class GatewayService(pb2_grpc.GatewayServicer):
                 state = self.gateway_state.local.get_state()
                 try:
                     state_ns = state[ns_key]
-                    ns_entry = json_format.Parse(state_ns, pb2.namespace_add_req(),
-                                                 ignore_unknown_fields=True)
+                    if find_ret.is_kv():
+                        ns_entry = json_format.Parse(state_ns, pb2.namespace_add_kv_req(),
+                                                     ignore_unknown_fields=True)
+                    else:
+                        ns_entry = json_format.Parse(state_ns, pb2.namespace_add_req(),
+                                                     ignore_unknown_fields=True)
                 except Exception:
                     errmsg = f"{change_lb_group_failure_prefix}: Can't find entry for " \
                              f"namespace {request.nsid} in {request.subsystem_nqn}"
@@ -4361,8 +4796,12 @@ class GatewayService(pb2_grpc.GatewayServicer):
                 state = self.gateway_state.omap.get_state()
                 try:
                     state_ns = state[ns_key]
-                    ns_entry = json_format.Parse(state_ns, pb2.namespace_add_req(),
-                                                 ignore_unknown_fields=True)
+                    if find_ret.is_kv():
+                        ns_entry = json_format.Parse(state_ns, pb2.namespace_add_kv_req(),
+                                                     ignore_unknown_fields=True)
+                    else:
+                        ns_entry = json_format.Parse(state_ns, pb2.namespace_add_req(),
+                                                     ignore_unknown_fields=True)
                 except Exception:
                     self.logger.exception(f"Can't find entry for "
                                           f"namespace {request.nsid} in "
@@ -4446,8 +4885,12 @@ class GatewayService(pb2_grpc.GatewayServicer):
                     json_req = json_format.MessageToJson(
                         ns_entry, preserving_proto_field_name=True,
                         including_default_value_fields=True)
-                    self.gateway_state.add_namespace(request.subsystem_nqn,
-                                                     request.nsid, json_req)
+                    if find_ret.is_kv():
+                        self.gateway_state.add_kv_namespace(request.subsystem_nqn,
+                                                            request.nsid, json_req)
+                    else:
+                        self.gateway_state.add_namespace(request.subsystem_nqn,
+                                                         request.nsid, json_req)
                 except Exception as ex:
                     errmsg = f"Error persisting namespace load balancing group for namespace " \
                              f"with ID {request.nsid} in {request.subsystem_nqn}"
@@ -4509,6 +4952,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
 
         find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
             request.subsystem_nqn, request.nsid)
+
         if find_ret.empty():
             errmsg = f"{failure_prefix}: Can't find namespace"
             self.logger.error(errmsg)
@@ -4549,11 +4993,20 @@ class GatewayService(pb2_grpc.GatewayServicer):
                 # of update() but as the context is not None, we are not in an update(), the OMAP
                 # lock made sure that we got here with an updated local state
                 state = self.gateway_state.local.get_state()
-                ns_key = GatewayState.build_namespace_key(request.subsystem_nqn, request.nsid)
+                if find_ret.is_kv():
+                    ns_key = GatewayState.build_kv_namespace_key(request.subsystem_nqn,
+                                                                 request.nsid)
+                else:
+                    ns_key = GatewayState.build_namespace_key(request.subsystem_nqn,
+                                                              request.nsid)
                 try:
                     state_ns = state[ns_key]
-                    ns_entry = json_format.Parse(state_ns, pb2.namespace_add_req(),
-                                                 ignore_unknown_fields=True)
+                    if find_ret.is_kv():
+                        ns_entry = json_format.Parse(state_ns, pb2.namespace_add_kv_req(),
+                                                     ignore_unknown_fields=True)
+                    else:
+                        ns_entry = json_format.Parse(state_ns, pb2.namespace_add_req(),
+                                                     ignore_unknown_fields=True)
                     if ns_entry.no_auto_visible == (not request.auto_visible):
                         self.logger.warning(f"No change to namespace {request.nsid} in "
                                             f"{request.subsystem_nqn} visibility, nothing to do")
@@ -4598,7 +5051,12 @@ class GatewayService(pb2_grpc.GatewayServicer):
                     json_req = json_format.MessageToJson(
                         ns_entry, preserving_proto_field_name=True,
                         including_default_value_fields=True)
-                    self.gateway_state.add_namespace(request.subsystem_nqn, request.nsid, json_req)
+                    if find_ret.is_kv():
+                        self.gateway_state.add_kv_namespace(request.subsystem_nqn,
+                                                            request.nsid, json_req)
+                    else:
+                        self.gateway_state.add_namespace(request.subsystem_nqn,
+                                                         request.nsid, json_req)
 
                     # If we set the namespace to be visible, we need to remote its hosts
                     if len(ns_host_to_remove_from_omap) > 0:
@@ -4678,11 +5136,19 @@ class GatewayService(pb2_grpc.GatewayServicer):
                 # of update() but as the context is not None, we are not in an update(), the OMAP
                 # lock made sure that we got here with an updated local state
                 state = self.gateway_state.local.get_state()
-                ns_key = GatewayState.build_namespace_key(request.subsystem_nqn, request.nsid)
+                if find_ret.is_kv():
+                    ns_key = GatewayState.build_kv_namespace_key(request.subsystem_nqn,
+                                                                 request.nsid)
+                else:
+                    ns_key = GatewayState.build_namespace_key(request.subsystem_nqn, request.nsid)
                 try:
                     state_ns = state[ns_key]
-                    ns_entry = json_format.Parse(state_ns, pb2.namespace_add_req(),
-                                                 ignore_unknown_fields=True)
+                    if find_ret.is_kv():
+                        ns_entry = json_format.Parse(state_ns, pb2.namespace_add_kv_req(),
+                                                     ignore_unknown_fields=True)
+                    else:
+                        ns_entry = json_format.Parse(state_ns, pb2.namespace_add_req(),
+                                                     ignore_unknown_fields=True)
                     if ns_entry.location == request.location:
                         self.logger.warning(f"No change to namespace {request.nsid} in "
                                             f"{request.subsystem_nqn} location, nothing to do")
@@ -4699,7 +5165,12 @@ class GatewayService(pb2_grpc.GatewayServicer):
                     json_req = json_format.MessageToJson(
                         ns_entry, preserving_proto_field_name=True,
                         including_default_value_fields=True)
-                    self.gateway_state.add_namespace(request.subsystem_nqn, request.nsid, json_req)
+                    if find_ret.is_kv():
+                        self.gateway_state.add_kv_namespace(request.subsystem_nqn,
+                                                            request.nsid, json_req)
+                    else:
+                        self.gateway_state.add_namespace(request.subsystem_nqn,
+                                                         request.nsid, json_req)
                 except Exception as ex:
                     errmsg = f"Error persisting location change for namespace " \
                              f"{request.nsid} in {request.subsystem_nqn}"
@@ -4755,10 +5226,16 @@ class GatewayService(pb2_grpc.GatewayServicer):
 
         find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
             request.subsystem_nqn, request.nsid)
+
         if find_ret.empty():
             errmsg = f"{failure_prefix}: Can't find namespace"
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+
+        if find_ret.is_kv():
+            errmsg = f"{failure_prefix}: Operation not valid for KV namespaces"
+            self.logger.error(errmsg)
+            return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
         if request.trash_image:
             if find_ret.trash_image:
@@ -4886,10 +5363,16 @@ class GatewayService(pb2_grpc.GatewayServicer):
 
         find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
             request.subsystem_nqn, request.nsid)
+
         if find_ret.empty():
             errmsg = f"{failure_prefix}: Can't find namespace"
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+
+        if find_ret.is_kv():
+            errmsg = f"{failure_prefix}: Operation not valid for KV namespaces"
+            self.logger.error(errmsg)
+            return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
         if not find_ret.pool:
             errmsg = f"{failure_prefix}: Can't find namespace RBD pool"
@@ -4976,27 +5459,28 @@ class GatewayService(pb2_grpc.GatewayServicer):
                     f"{self.omap_lock.locked_by}, with cookie: {self.omap_lock.lock_cookie}, " \
                     f"locked: {self.omap_lock.is_exclusively_locked()}"
 
-        # Update gateway state
-        try:
-            self.gateway_state.remove_namespace_qos(nqn, str(nsid))
-        except Exception:
-            pass
-        try:
-            self.gateway_state.remove_namespace_refresh_size(nqn, str(nsid))
-        except Exception:
-            pass
         find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(nqn, nsid)
+        # Update gateway state
+        if not find_ret.is_kv():
+            try:
+                self.gateway_state.remove_namespace_qos(nqn, str(nsid))
+            except Exception:
+                pass
+            try:
+                self.gateway_state.remove_namespace_refresh_size(nqn, str(nsid))
+            except Exception:
+                pass
+
         for hst in find_ret.host_list:
             try:
                 self.gateway_state.remove_namespace_host(nqn, str(nsid), hst)
             except Exception:
                 pass
         try:
-            self.gateway_state.remove_namespace_lb_group(nqn, str(nsid))
-        except Exception:
-            pass
-        try:
-            self.gateway_state.remove_namespace(nqn, str(nsid))
+            if find_ret.is_kv():
+                self.gateway_state.remove_kv_namespace(nqn, str(nsid))
+            else:
+                self.gateway_state.remove_namespace(nqn, str(nsid))
         except Exception as ex:
             errmsg = f"Error persisting removing of namespace {nsid} from {nqn}"
             self.logger.exception(errmsg)
@@ -5075,16 +5559,28 @@ class GatewayService(pb2_grpc.GatewayServicer):
         """List namespaces."""
 
         peer_msg = self.get_peer_message(context)
+        ns_type = pb2.NamespaceType.ALL
+        if GatewayService.is_optional_field_in_message(request, "namespace_type"):
+            ns_type = request.namespace_type
+        ns_type_str = ""
+        if ns_type == pb2.NamespaceType.KV:
+            ns_type_str = "KV "
+        elif ns_type == pb2.NamespaceType.NON_KV:
+            ns_type_str = "non-KV "
+        elif ns_type == pb2.NamespaceType.ALL:
+            pass
+        else:
+            self.logger.warning(f"Unknown namespace type {ns_type}, will list all namespace types")
         if not request.nsid:
             if request.uuid:
-                nsid_msg = f"namespace with UUID {request.uuid}"
+                nsid_msg = f"{ns_type_str}namespace with UUID {request.uuid}"
             else:
-                nsid_msg = "all namespaces"
+                nsid_msg = f"all {ns_type_str}namespaces"
         else:
             if request.uuid:
-                nsid_msg = f"namespace with ID {request.nsid} and UUID {request.uuid}"
+                nsid_msg = f"{ns_type_str}namespace with ID {request.nsid} and UUID {request.uuid}"
             else:
-                nsid_msg = f"namespace with ID {request.nsid}"
+                nsid_msg = f"{ns_type_str}namespace with ID {request.nsid}"
         self.logger.info(f"Received request to list {nsid_msg} for {request.subsystem}, "
                          f"context: {context}{peer_msg}")
 
@@ -5130,7 +5626,6 @@ class GatewayService(pb2_grpc.GatewayServicer):
                     self.subsystem_nsid_bdev_and_uuid.remove_namespace(subsys_nqn)
                 for n in ns_list:
                     nsid = n["nsid"]
-                    bdev_name = n["bdev_name"]
                     if request.nsid and request.nsid != n["nsid"]:
                         self.logger.debug(f'Filter out namespace {n["nsid"]} which is '
                                           f'different than requested nsid {request.nsid}')
@@ -5145,6 +5640,14 @@ class GatewayService(pb2_grpc.GatewayServicer):
                         lb_group = n["anagrpid"]
                     except KeyError:
                         pass
+
+                    dev_name = None
+                    found_kvdev = False
+                    if "bdev_name" in n:
+                        dev_name = n["bdev_name"]
+                    elif "kvdev_name" in n:
+                        dev_name = n["kvdev_name"]
+                        found_kvdev = True
                     find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(subsys_nqn,
                                                                                 nsid)
                     lb_group_configured = 0
@@ -5155,15 +5658,56 @@ class GatewayService(pb2_grpc.GatewayServicer):
                                             f"{subsys_nqn}. Some fields value "
                                             f"will be inaccurate")
                     else:
+                        if ns_type == pb2.NamespaceType.KV:
+                            if not find_ret.is_kv():
+                                continue
+                        if ns_type == pb2.NamespaceType.NON_KV:
+                            if find_ret.is_kv():
+                                continue
+                        if nsid != find_ret.nsid:
+                            self.logger.warning(f"Namespace ID "
+                                                f"\"{nsid}\" differs "
+                                                f"from the cached one \"{find_ret.nsid}\"")
                         was_image_shrunk = find_ret.was_image_shrunk()
                         lb_group_configured = abs(find_ret.anagrpid)
-                        cluster_name = self.bdev_cluster.get(find_ret.bdev, None)
+                        cluster_name = self.bdev_cluster.get(find_ret.dev, None)
+                        if find_ret.is_kv() != found_kvdev:
+                            if found_kvdev:
+                                self.logger.warning("A mismatch in namespace information. "
+                                                    "Found \"kvdev_name\" in a non-KV namespace")
+                            else:
+                                self.logger.warning("A mismatch in namespace information. "
+                                                    "Found \"bdev_name\" in a KV namespace")
 
                     enc_entries = find_ret.encryption_entries
                     if not enc_entries:
                         enc_entries = []
+
+                    allowlist = []
+                    if find_ret.is_kv():
+                        with self.rpc_lock:
+                            try:
+                                allowlist = self.spdk_rpc_client.nvmf_ns_get_kv_exec_allowlist(
+                                    nqn=subsys_nqn, nsid=nsid)
+                                self.logger.debug(f"nvmf_ns_get_kv_exec_allowlist: {allowlist}")
+                            except Exception:
+                                self.logger.exception("Failure getting KV namespace "
+                                                      "KV-EXEC allowlist")
+                    allowlist_cli = []
+                    for entry in allowlist:
+                        op_id = None
+                        binding = None
+                        try:
+                            op_id = entry["op_id"]
+                            if "binding" in entry:
+                                binding = entry["binding"]
+                            allow_rule = pb2.allowlist_entry(op_id=op_id, binding=binding)
+                            allowlist_cli.append(allow_rule)
+                        except KeyError:
+                            self.logger.exception(f"Key not found in {entry}")
+
                     one_ns = pb2.namespace_cli(nsid=nsid,
-                                               bdev_name=bdev_name,
+                                               bdev_name=dev_name,
                                                uuid=n["uuid"],
                                                load_balancing_group=lb_group,
                                                auto_visible=find_ret.auto_visible,
@@ -5174,57 +5718,77 @@ class GatewayService(pb2_grpc.GatewayServicer):
                                                configured_load_balancing_group=lb_group_configured,
                                                cluster_name=cluster_name,
                                                image_was_shrunk=was_image_shrunk,
+                                               rbd_pool_name=find_ret.pool,
                                                rbd_data_pool_name=find_ret.data_pool,
+                                               rados_namespace_name=find_ret.rados_namespace_name,
+                                               rbd_image_name=find_ret.image,
                                                location=find_ret.location,
                                                encryption_entries=enc_entries,
                                                degraded=find_ret.is_degraded(),
-                                               pinned=find_ret.is_pinned())
-                    with self.rpc_lock:
-                        ns_bdev = self.get_bdev_info(bdev_name)
-                    if ns_bdev is None:
-                        self.logger.warning(f"Can't find namespace's bdev {bdev_name}, "
-                                            f"will not list bdev's information")
-                    else:
-                        one_ns.block_size = ns_bdev.get("block_size", 0)
-                        one_ns.rbd_image_size = one_ns.block_size * ns_bdev.get("num_blocks", 0)
+                                               pinned=find_ret.is_pinned(),
+                                               kv=find_ret.is_kv(),
+                                               allowlist=allowlist_cli)
+                    if not find_ret.is_kv():
+                        with self.rpc_lock:
+                            ns_bdev = self.get_bdev_info(dev_name)
+                        if ns_bdev is None:
+                            self.logger.warning(f"Can't find namespace's bdev {dev_name}, "
+                                                f"will not list bdev's information")
+                        else:
+                            one_ns.block_size = ns_bdev.get("block_size", 0)
+                            one_ns.rbd_image_size = one_ns.block_size * ns_bdev.get("num_blocks", 0)
 
-                        assigned_limits = ns_bdev.get("assigned_rate_limits", None)
-                        if assigned_limits is not None:
-                            one_ns.rw_ios_per_second = assigned_limits.get("rw_ios_per_sec", 0)
-                            one_ns.rw_mbytes_per_second = assigned_limits.get(
-                                "rw_mbytes_per_sec", 0
-                            )
-                            one_ns.r_mbytes_per_second = assigned_limits.get("r_mbytes_per_sec", 0)
-                            one_ns.w_mbytes_per_second = assigned_limits.get("w_mbytes_per_sec", 0)
+                            assigned_limits = ns_bdev.get("assigned_rate_limits", None)
+                            if assigned_limits is not None:
+                                one_ns.rw_ios_per_second = assigned_limits.get("rw_ios_per_sec", 0)
+                                one_ns.rw_mbytes_per_second = assigned_limits.get(
+                                    "rw_mbytes_per_sec", 0
+                                )
+                                one_ns.r_mbytes_per_second = assigned_limits.get(
+                                    "r_mbytes_per_sec", 0)
+                                one_ns.w_mbytes_per_second = assigned_limits.get(
+                                    "w_mbytes_per_sec", 0)
 
-                        try:
-                            drv_specific_info = ns_bdev["driver_specific"]
-                            rbd_info = drv_specific_info["rbd"]
-                            one_ns.rbd_image_name = rbd_info["rbd_name"]
-                            one_ns.rbd_pool_name = rbd_info["pool_name"]
-                            one_ns.rados_namespace_name = rbd_info["namespace_name"]
-                        except KeyError as err:
-                            self.logger.warning(f"Key {err} is not found, will not list "
-                                                f"bdev's information")
-                        except Exception:
-                            self.logger.exception(f"{ns_bdev=} parse error")
-
-                        if was_image_shrunk and one_ns.rbd_pool_name and one_ns.rbd_image_name:
-                            shrunk_image_size = None
                             try:
-                                shrunk_image_size = self.ceph_utils.get_image_size(
-                                    one_ns.rbd_pool_name, one_ns.rbd_image_name,
-                                    one_ns.rados_namespace_name)
+                                drv_specific_info = ns_bdev["driver_specific"]
+                                rbd_info = drv_specific_info["rbd"]
+                                one_ns.rbd_image_name = rbd_info["rbd_name"]
+                                if one_ns.rbd_image_name != find_ret.image:
+                                    self.logger.warning(f"Namespace device image name "
+                                                        f"\"{one_ns.rbd_image_name}\" differs "
+                                                        f"from the cached one \"{find_ret.image}\"")
+                                one_ns.rbd_pool_name = rbd_info["pool_name"]
+                                if one_ns.rbd_pool_name != find_ret.pool:
+                                    self.logger.warning(f"Namespace device pool name "
+                                                        f"\"{one_ns.rbd_pool_name}\" differs "
+                                                        f"from the cached one \"{find_ret.pool}\"")
+                                one_ns.rados_namespace_name = rbd_info["namespace_name"]
+                                if one_ns.rados_namespace_name != find_ret.rados_namespace_name:
+                                    self.logger.warning(f"Rados namespace name "
+                                                        f"\"{one_ns.rados_namespace_name}\" "
+                                                        f"differs from the cached one "
+                                                        f"\"{find_ret.rados_namespace_name}\"")
+                            except KeyError as err:
+                                self.logger.warning(f"Key {err} is not found, will not list "
+                                                    f"bdev's information")
                             except Exception:
-                                self.logger.exception(f"error getting size of "
-                                                      f"{one_ns.rbd_pool_name}/"
-                                                      f"{one_ns.rbd_image_name}")
-                                pass
-                            if shrunk_image_size is not None:
-                                one_ns.rbd_image_size = shrunk_image_size
-                        one_ns.disable_auto_resize = self._is_auto_resize_disabled_for_image(
-                            one_ns.rbd_pool_name, one_ns.rbd_image_name,
-                            one_ns.rados_namespace_name)
+                                self.logger.exception(f"{ns_bdev=} parse error")
+
+                            if was_image_shrunk and one_ns.rbd_pool_name and one_ns.rbd_image_name:
+                                shrunk_image_size = None
+                                try:
+                                    shrunk_image_size = self.ceph_utils.get_image_size(
+                                        one_ns.rbd_pool_name, one_ns.rbd_image_name,
+                                        one_ns.rados_namespace_name)
+                                except Exception:
+                                    self.logger.exception(f"error getting size of "
+                                                          f"{one_ns.rbd_pool_name}/"
+                                                          f"{one_ns.rbd_image_name}")
+                                if shrunk_image_size is not None:
+                                    one_ns.rbd_image_size = shrunk_image_size
+                            one_ns.disable_auto_resize = self._is_auto_resize_disabled_for_image(
+                                one_ns.rbd_pool_name, one_ns.rbd_image_name,
+                                one_ns.rados_namespace_name)
                     namespaces.append(one_ns)
                 if request.subsystem != GatewayUtils.ALL_SUBSYSTEMS:
                     break
@@ -5277,7 +5841,12 @@ class GatewayService(pb2_grpc.GatewayServicer):
                     self.logger.error(errmsg)
                     return pb2.list_namespaces_io_stats_info(status=errno.ENODEV,
                                                              error_message=errmsg)
-                target_bdev_name = find_ret.bdev
+                if find_ret.is_kv():
+                    errmsg = f"{failure_prefix}: Operation not valid for KV namespaces"
+                    self.logger.error(errmsg)
+                    return pb2.list_namespaces_io_stats_info(status=errno.EINVAL,
+                                                             error_message=errmsg)
+                target_bdev_name = find_ret.dev
                 if not target_bdev_name:
                     errmsg = f"{failure_prefix}: Can't find associated block device"
                     self.logger.error(errmsg)
@@ -5503,9 +6072,13 @@ class GatewayService(pb2_grpc.GatewayServicer):
             errmsg = f"{failure_prefix}: Can't find namespace"
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
-        bdev_name = find_ret.bdev
-        if not bdev_name:
-            errmsg = f"{failure_prefix}: Can't find associated block device"
+        if find_ret.is_kv():
+            errmsg = f"{failure_prefix}: Operation not valid for KV namespaces"
+            self.logger.error(errmsg)
+            return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
+        dev_name = find_ret.dev
+        if not dev_name:
+            errmsg = f"{failure_prefix}: Can't find associated device"
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
 
@@ -5565,7 +6138,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
                 wrn_msg = self.append_message(wrn_msg, _msg)
 
         set_qos_limits_args = {}
-        set_qos_limits_args["name"] = bdev_name
+        set_qos_limits_args["name"] = dev_name
         if GatewayService.is_optional_field_in_message(request, "rw_ios_per_second"):
             set_qos_limits_args["rw_ios_per_sec"] = request.rw_ios_per_second
         if GatewayService.is_optional_field_in_message(request, "rw_mbytes_per_second"):
@@ -5618,7 +6191,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
                               f"{limits_to_set}")
             try:
                 ret = self.spdk_rpc_client.bdev_set_qos_limit(**set_qos_limits_args)
-                self.logger.debug(f"bdev_set_qos_limit {bdev_name}: {ret}")
+                self.logger.debug(f"bdev_set_qos_limit {dev_name}: {ret}")
             except Exception as ex:
                 errmsg = f"Failure setting QOS limits for namespace {request.nsid} " \
                          f"on {request.subsystem_nqn}"
@@ -5699,9 +6272,15 @@ class GatewayService(pb2_grpc.GatewayServicer):
             errmsg = f"{failure_prefix}: Can't find namespace"
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
-        bdev_name = find_ret.bdev
-        if not bdev_name:
-            errmsg = f"{failure_prefix}: Can't find associated block device"
+
+        if find_ret.is_kv():
+            errmsg = f"{failure_prefix}: Operation not valid for KV namespaces"
+            self.logger.error(errmsg)
+            return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
+
+        dev_name = find_ret.dev
+        if not dev_name:
+            errmsg = f"{failure_prefix}: Can't find associated device"
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
 
@@ -5711,7 +6290,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.warning(errmsg)
             return pb2.req_status(status=0, error_message=errmsg)
 
-        ret = self.resize_rbd_bdev(bdev_name, request.new_size, peer_msg)
+        ret = self.resize_rbd_bdev(dev_name, request.new_size, peer_msg)
 
         if ret.status != 0:
             errmsg = f"Failure resizing namespace {request.nsid} on " \
@@ -5783,6 +6362,11 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
 
+        if local_ns.is_kv():
+            errmsg = f"{failure_prefix}: Operation not valid for KV namespaces"
+            self.logger.error(errmsg)
+            return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
+
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
             ns_entry = None
@@ -5838,6 +6422,91 @@ class GatewayService(pb2_grpc.GatewayServicer):
                      f"on {request.subsystem_nqn}: "
         return self.execute_grpc_function(self.namespace_unpin_safe, request, context, err_prefix)
 
+    def namespace_set_kv_exec_allowlist_safe(self, request, context):
+        """Set KV namespace KV-EXEC allowlist."""
+
+        assert self.rpc_lock.locked(), "RPC is unlocked when calling " \
+                                       "namespace_set_kv_exec_allowlist_safe()"
+        peer_msg = self.get_peer_message(context)
+        if not request.subsystem_nqn:
+            errmsg = "Failure setting KV namespace KV-EXEC allowlist, missing subsysten NQN"
+            self.logger.error(errmsg)
+            return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
+        if not request.nsid:
+            errmsg = "Failure setting KV namespace KV-EXEC allowlist, missing ID"
+            self.logger.error(errmsg)
+            return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
+
+        failure_prefix = f"Failure setting KV-EXEC allowlist for KV namespace {request.nsid} " \
+                         f"on {request.subsystem_nqn}"
+
+        self.logger.info(f"Received request to set KV namespace {request.nsid} "
+                         f"on {request.subsystem_nqn} KV-EXEC allowlist, "
+                         f"allowlist: {request.allowlist}, "
+                         f"context: {context}{peer_msg}")
+
+        allowlist = []
+        for one_allow in request.allowlist:
+            if not one_allow:
+                continue
+            allow_parts = one_allow.split(":", 1)
+            entry = {"op_id": int(allow_parts[0])}
+            if len(allow_parts) > 1 and allow_parts[1] != "":
+                entry["binding"] = allow_parts[1]
+            allowlist.append(entry)
+
+        omap_lock = self.omap_lock.get_omap_lock_to_use(context)
+        with omap_lock:
+            # If this is not set the subsystem was not created yet
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{failure_prefix}: Can't find subsystem"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
+
+            find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
+                request.subsystem_nqn, request.nsid)
+
+            if find_ret.empty():
+                errmsg = f"{failure_prefix}: Can't find namespace"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+
+            if not find_ret.is_kv():
+                errmsg = f"{failure_prefix}: Operation not valid for non-KV namespaces"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
+
+            try:
+                ret = self.spdk_rpc_client.nvmf_ns_set_kv_exec_allowlist(
+                    nqn=request.subsystem_nqn,
+                    nsid=request.nsid,
+                    allowlist=allowlist,
+                )
+                self.logger.debug(f"nvmf_ns_set_kv_exec_allowlist: {ret}")
+            except Exception as ex:
+                self.logger.exception(failure_prefix)
+                errmsg = f"{failure_prefix}:\n{ex}"
+                resp = self.parse_json_exeption(ex)
+                status = errno.EINVAL
+                if resp:
+                    status = resp["code"]
+                    errmsg = f"{failure_prefix}: {resp['message']}"
+                return pb2.req_status(status=status, error_message=errmsg)
+
+        # Just in case SPDK failed with no exception
+        if not ret:
+            self.logger.error(failure_prefix)
+            return pb2.req_status(status=errno.EINVAL, error_message=failure_prefix)
+
+        return pb2.req_status(status=0, error_message="")
+
+    def namespace_set_kv_exec_allowlist(self, request, context=None):
+        """Set KV namespace KV-EXEC allowlist."""
+
+        err_prefix = "Failure setting KV namespace KV-EXEC allowlist: "
+        return self.execute_grpc_function(self.namespace_set_kv_exec_allowlist_safe,
+                                          request, context, err_prefix)
+
     def delete_rbd_image(self, pool, image, rados_namespace_name):
         if (not pool) and (not image):
             return
@@ -5889,8 +6558,9 @@ class GatewayService(pb2_grpc.GatewayServicer):
             return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
 
         is_degraded = find_ret.is_degraded()
-        trash_image = find_ret.trash_image
-        bdev_name = find_ret.bdev
+        is_kv = find_ret.is_kv()
+        trash_image = False if is_kv else find_ret.trash_image
+        dev_name = find_ret.dev
         if trash_image and not request.i_am_sure:
             errmsg = f"Failure deleting namespace {request.nsid} from " \
                      f"{request.subsystem_nqn}: Confirmation for trashing " \
@@ -5903,8 +6573,8 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        if not bdev_name:
-            self.logger.warning("Can't find namespace's associated block device, will try to "
+        if not dev_name:
+            self.logger.warning("Can't find namespace's associated device, will try to "
                                 "delete namespace anyway")
 
         if trash_image and not is_degraded:
@@ -5930,7 +6600,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
 
             self.remove_namespace_from_state(request.subsystem_nqn, request.nsid, context)
 
-        if not is_degraded:
+        if not is_degraded and not is_kv:
             self.delete_image_identification(find_ret.pool, find_ret.image,
                                              find_ret.rados_namespace_name,
                                              ImageIdentification(self.gateway_group,
@@ -5938,8 +6608,11 @@ class GatewayService(pb2_grpc.GatewayServicer):
                                                                  find_ret.uuid,
                                                                  self.fsid))
         self.subsystem_nsid_bdev_and_uuid.remove_namespace(request.subsystem_nqn, request.nsid)
-        if bdev_name:
-            ret_del = self.delete_rbd_bdev(bdev_name, peer_msg=peer_msg)
+        if dev_name:
+            if is_kv:
+                ret_del = self.delete_kvdev(dev_name, peer_msg=peer_msg)
+            else:
+                ret_del = self.delete_rbd_bdev(dev_name, peer_msg=peer_msg)
             if ret_del.status != 0:
                 errmsg = f"Failure deleting namespace {request.nsid} from " \
                          f"{request.subsystem_nqn}: {ret_del.error_message}"
@@ -8808,17 +9481,23 @@ class GatewayService(pb2_grpc.GatewayServicer):
                             s["network_mask"] = list(self.listener_network_masks)
                         else:
                             s["network_mask"] = list(subsys_net_info.network_masks)
+                    s["kv"] = s["nqn"] in self.subsys_kv and self.subsys_kv[s["nqn"]]
                     s["enable_ha"] = True
                     s["has_dhchap_key"] = self.host_info.does_subsystem_have_dhchap_key(s["nqn"])
                     s["created_without_key"] = \
                         self.host_info.was_subsystem_created_without_key(s["nqn"])
                     for n in s["namespaces"]:
-                        bdev = n["bdev_name"]
+                        dev = None
+                        if "bdev_name" in n:
+                            dev = n["bdev_name"]
+                        elif "kvdev_name" in n:
+                            dev = n["kvdev_name"]
                         nonce = None
-                        with self.shared_state_lock:
-                            if bdev in self.bdev_cluster:
-                                if self.bdev_cluster[bdev] in self.cluster_nonce:
-                                    nonce = self.cluster_nonce[self.bdev_cluster[bdev]]
+                        if dev is not None:
+                            with self.shared_state_lock:
+                                if dev in self.bdev_cluster:
+                                    if self.bdev_cluster[dev] in self.cluster_nonce:
+                                        nonce = self.cluster_nonce[self.bdev_cluster[dev]]
                         if nonce is not None:
                             n["nonce"] = nonce
                         find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
@@ -8826,6 +9505,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
                         n["auto_visible"] = find_ret.auto_visible
                         n["hosts"] = find_ret.host_list
                         n["rados_namespace_name"] = find_ret.rados_namespace_name or ""
+                        n["kv"] = find_ret.is_kv()
                 else:
                     s["namespace_count"] = 0
                     s["enable_ha"] = False
