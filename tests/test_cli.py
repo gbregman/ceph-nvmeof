@@ -1102,18 +1102,18 @@ class TestCreate:
         cli(["namespace", "change_visibility", "--subsystem", subsystem,
              "--nsid", "28", "--auto-visible", "yes"])
         assert f"Failure changing visibility for namespace 28 in {subsystem}: " \
-               f"Can't find namespace" in caplog.text
+               f"Namespace not found" in caplog.text
         caplog.clear()
         cli(["namespace", "change_visibility", "--subsystem", subsystemX,
              "--nsid", "8", "--auto-visible", "yes"])
         assert f"Failure changing visibility for namespace 8 in {subsystemX}: " \
-               f"Can't find subsystem" in caplog.text
+               f"Subsystem not found" in caplog.text
 
     def test_add_namespace_no_such_subsys(self, caplog, gateway):
         caplog.clear()
         cli(["namespace", "add", "--subsystem", f"{subsystem3}", "--rbd-pool", pool,
              "--rbd-image", image13, "--size", "16MB", "--rbd-create-image"])
-        assert f"Failure adding namespace to {subsystem3}: No such subsystem"
+        assert f"Failure adding namespace to {subsystem3}: Subsystem not found"
 
     def test_add_too_many_namespaces_to_a_subsystem(self, caplog, gateway):
         gw, _ = gateway
@@ -1182,7 +1182,7 @@ class TestCreate:
         cli(["namespace", "add_host", "--subsystem", subsystemX, "--nsid", "8",
              "--host-nqn", hostxx])
         assert f"Failure adding host {hostxx} to namespace 8 on {subsystemX}: " \
-               f"Can't find subsystem" in caplog.text
+               f"Subsystem not found" in caplog.text
 
     def test_add_host_to_wrong_namespace(self, caplog, gateway):
         caplog.clear()
@@ -1245,7 +1245,7 @@ class TestCreate:
         cli(["namespace", "del_host", "--subsystem", subsystem, "--nsid", "29",
              "--host-nqn", host8])
         assert f"Failure deleting host {host8} from namespace 29 on {subsystem}: " \
-               f"Can't find namespace" in caplog.text
+               f"Namespace not found" in caplog.text
         caplog.clear()
         cli(["namespace", "del_host", "--subsystem", subsystem, "--nsid", "1", "--host-nqn", host8])
         assert f"Failure deleting host {host8} from namespace 1 on {subsystem}: " \
@@ -1254,7 +1254,7 @@ class TestCreate:
         cli(["namespace", "del_host", "--subsystem", subsystemX, "--nsid", "9",
              "--host-nqn", host8])
         assert f"Failure deleting host {host8} from namespace 9 on {subsystemX}: " \
-               f"Can't find subsystem" in caplog.text
+               f"Subsystem not found" in caplog.text
         caplog.clear()
         cli(["--format", "json", "namespace", "list_hosts",
              "--subsystem", subsystem, "--nsid", "9"])
@@ -1481,7 +1481,7 @@ class TestCreate:
         assert f'"uuid": "{uuid2}"' in caplog.text
         caplog.clear()
         cli(["namespace", "resize", "--subsystem", "junk", "--nsid", "6", "--size", "2MB"])
-        assert "Failure resizing namespace 6 on junk: Can't find subsystem" in caplog.text
+        assert "Failure resizing namespace 6 on junk: Subsystem not found" in caplog.text
         caplog.clear()
         cli(["namespace", "resize", "--subsystem", subsystem, "--nsid", "6", "--size", "2MB"])
         assert "new size 2097152 bytes is smaller than current size 16777216 bytes" in caplog.text
@@ -1632,7 +1632,7 @@ class TestCreate:
         assert '"nsid": 5,' not in caplog.text
         caplog.clear()
         cli(["namespace", "resize", "--subsystem", subsystem, "--nsid", "72", "--size", "128MB"])
-        assert f"Failure resizing namespace 72 on {subsystem}: Can't find namespace" in caplog.text
+        assert f"Failure resizing namespace 72 on {subsystem}: Namespace not found" in caplog.text
         caplog.clear()
         cli(["namespace", "resize", "--subsystem", subsystem, "--nsid", "6", "--size", "32MB"])
         assert f"Failure resizing namespace 6 on {subsystem}: new size 33554432 bytes is " \
@@ -1661,7 +1661,7 @@ class TestCreate:
         cli(["namespace", "set_qos", "--subsystem", "junk", "--nsid", "6",
              "--rw-ios-per-second", "2000"])
         assert "Failure setting QOS limits for namespace 6 on junk: " \
-               "Can't find subsystem" in caplog.text
+               "Subsystem not found" in caplog.text
         caplog.clear()
         cli(["namespace", "set_qos", "--subsystem", subsystem, "--nsid", "6",
              "--rw-ios-per-second", "2000"])
@@ -1802,13 +1802,13 @@ class TestCreate:
         caplog.clear()
         cli(["namespace", "unpin", "--subsystem", subsystem, "--nsid", "999"])
         assert f"Failure unpinning load balancing group for namespace 999 on {subsystem}: " \
-               f"Can't find namespace 999 in {subsystem}" in caplog.text
+               f"Namespace not found" in caplog.text
 
     def test_namespace_unpin_wrong_nqn(self, caplog):
         caplog.clear()
         cli(["namespace", "unpin", "--subsystem", "junk", "--nsid", "1"])
         assert "Failure unpinning load balancing group for namespace 1 on junk: " \
-               "Can't find subsystem" in caplog.text
+               "Subsystem not found" in caplog.text
 
     def test_namespace_unpin_for_unpinned_ns(self, caplog):
         caplog.clear()
@@ -2095,7 +2095,7 @@ class TestCreate:
     def test_list_listeners_bad_subsys(self, caplog, gateway):
         caplog.clear()
         cli(["listener", "list", "--subsystem", "junk"])
-        assert 'Failure listing listeners: No such subsystem "junk"' in caplog.text
+        assert 'Failure listing listeners: Subsystem "junk" not found' in caplog.text
 
     @pytest.mark.parametrize("listener", listener_list_negative_port)
     def test_create_listener_negative_port(self, caplog, listener, gateway):
@@ -2232,7 +2232,7 @@ class TestCreate:
         assert f"Adding subsystem {subsystem9}: Successful" in caplog.text
         caplog.clear()
         cli(["namespace", "del", "--subsystem", "junk", "--nsid", "10"])
-        assert "Failure deleting namespace 10, can't find subsystem \"junk\"" in caplog.text
+        assert "Failure deleting namespace 10 from junk: Subsystem not found" in caplog.text
         caplog.clear()
         cli(["namespace", "del", "--subsystem", subsystem, "--nsid", "10"])
         assert f"Deleting namespace 10 from {subsystem}: Successful" in caplog.text
@@ -2337,7 +2337,7 @@ class TestDelete:
         caplog.clear()
         cli(["host", "del", "--subsystem", subsystem, "--host-nqn", hostxx])
         assert f"Failure removing host {hostxx} access from {subsystem}: " \
-               f"No such host" in caplog.text
+               f"Host not found" in caplog.text
 
     def remove_host_list(self, caplog):
         caplog.clear()
@@ -2531,7 +2531,7 @@ class TestDelete:
         assert "No subsystems" in caplog.text
         caplog.clear()
         cli(["subsystem", "del", "--subsystem", subsystem])
-        assert f"Failure deleting subsystem {subsystem}: No such subsystem" in caplog.text
+        assert f"Failure deleting subsystem {subsystem}: Subsystem not found" in caplog.text
 
     def test_delete_subsystem_with_discovery_nqn(self, caplog, gateway):
         caplog.clear()
@@ -3008,8 +3008,8 @@ class TestImageResize:
         caplog.clear()
         cli(["namespace", "set_auto_resize", "--subsystem", "junk", "--nsid", "1",
              "--auto-resize-enabled", "yes"])
-        assert 'Failure setting auto resize flag for namespace 1, ' \
-               'can\'t find subsystem "junk"' in caplog.text
+        assert "Failure setting auto resize flag for namespace 1 in junk: " \
+               "Subsystem not found" in caplog.text
         caplog.clear()
         rc = 0
         try:

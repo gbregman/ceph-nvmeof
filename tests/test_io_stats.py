@@ -93,12 +93,12 @@ def test_get_stats_wrong_subsystem(caplog, two_gateways):
     caplog.clear()
     cli(["connection", "get_io_statistics", "--subsystem", subsystem2, "--host-nqn", hostnqn1])
     assert f"Failure getting IO statistics for host {hostnqn1} on subsystem {subsystem2}: " \
-           f"No such subsystem" in caplog.text
+           f"Subsystem not found" in caplog.text
     caplog.clear()
     cli(["connection", "get_io_statistics", "--subsystem", GatewayUtils.DISCOVERY_NQN,
          "--host-nqn", hostnqn1])
     assert f"Failure getting IO statistics for host {hostnqn1} on subsystem " \
-           f"{GatewayUtils.DISCOVERY_NQN}: No such subsystem" in caplog.text
+           f"{GatewayUtils.DISCOVERY_NQN}: Subsystem not found" in caplog.text
 
 
 def test_get_stats_wrong_host(caplog, two_gateways):
@@ -144,12 +144,12 @@ def test_reset_stats_wrong_subsystem(caplog, two_gateways):
     caplog.clear()
     cli(["connection", "reset_io_statistics", "--subsystem", subsystem2, "--host-nqn", hostnqn1])
     assert f"Failure resetting IO statistics for host {hostnqn1} on subsystem {subsystem2}: " \
-           f"No such subsystem" in caplog.text
+           f"Subsystem not found" in caplog.text
     caplog.clear()
     cli(["connection", "reset_io_statistics", "--subsystem", GatewayUtils.DISCOVERY_NQN,
          "--host-nqn", hostnqn1])
     assert f"Failure resetting IO statistics for host {hostnqn1} on subsystem " \
-           f"{GatewayUtils.DISCOVERY_NQN}: No such subsystem" in caplog.text
+           f"{GatewayUtils.DISCOVERY_NQN}: Subsystem not found" in caplog.text
 
 
 def test_reset_stats_wrong_host(caplog, two_gateways):

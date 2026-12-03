@@ -132,7 +132,7 @@ def test_change_namespace_location(caplog, two_gateways):
          "--nsid", "1", "--location", location])
     assert f'Setting location for namespace 1 in {subsystem} to "{location}": ' \
            f'Successful' in caplog.text
-    assert f"No change to namespace 1 in {subsystem} location, nothing to do" in caplog.text
+    assert f"No location change for namespace 1 in {subsystem}, nothing to do" in caplog.text
     caplog.clear()
     cli(["--server-port", "5502", "--format", "json", "namespace", "list",
          "--subsystem", subsystem, "--nsid", "1"])
@@ -197,7 +197,7 @@ def test_change_namespace_location(caplog, two_gateways):
     caplog.clear()
     cli(["namespace", "change_location", "--subsystem", "junk",
          "--nsid", "3", "--location", "Oz"])
-    assert "Failure changing location for namespace 3 in junk: Can't find subsystem"
+    assert "Failure changing location for namespace 3 in junk: Subsystem not found"
     caplog.clear()
     cli(["namespace", "change_location", "--subsystem", subsystem,
          "--nsid", "25", "--location", "Oz"])

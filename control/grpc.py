@@ -2284,37 +2284,37 @@ class GatewayService(pb2_grpc.GatewayServicer):
         max_cntlid = offset + CNTLID_RANGE_SIZE
 
         ret = False
+        if not request.max_namespaces:
+            request.max_namespaces = self.max_namespaces_per_subsystem
+
+        if request.max_namespaces >= Rebalance.INVALID_LOAD_BALANCING_GROUP:
+            errmsg = f"{create_subsystem_error_prefix}: Maximal number of namespaces " \
+                     f"({request.max_namespaces}) is too big"
+            self.logger.error(errmsg)
+            return pb2.subsys_status(status=errno.E2BIG,
+                                     error_message=errmsg,
+                                     nqn=request.subsystem_nqn)
+
+        if not request.serial_number:
+            random.seed()
+            randser = random.randint(2, 99999999999999)
+            request.serial_number = f"Ceph{randser}"
+            self.logger.info(f"No serial number specified for {request.subsystem_nqn}, will "
+                             f"use {request.serial_number}")
+
+        if context:
+            if request.no_group_append or not self.gateway_group:
+                self.logger.info("Subsystem NQN will not be changed")
+            else:
+                group_name_to_use = self.gateway_group.replace(
+                    GatewayState.OMAP_KEY_DELIMITER, "-")
+                request.subsystem_nqn += f".{group_name_to_use}"
+                request.no_group_append = True
+                self.logger.info(f"Subsystem NQN was changed to {request.subsystem_nqn}, "
+                                 f"adding the group name")
+
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
-            if not request.max_namespaces:
-                request.max_namespaces = self.max_namespaces_per_subsystem
-
-            if request.max_namespaces >= Rebalance.INVALID_LOAD_BALANCING_GROUP:
-                errmsg = f"{create_subsystem_error_prefix}: Maximal number of namespaces " \
-                         f"({request.max_namespaces}) is too big"
-                self.logger.error(errmsg)
-                return pb2.subsys_status(status=errno.E2BIG,
-                                         error_message=errmsg,
-                                         nqn=request.subsystem_nqn)
-
-            if not request.serial_number:
-                random.seed()
-                randser = random.randint(2, 99999999999999)
-                request.serial_number = f"Ceph{randser}"
-                self.logger.info(f"No serial number specified for {request.subsystem_nqn}, will "
-                                 f"use {request.serial_number}")
-
-            if context:
-
-                if request.no_group_append or not self.gateway_group:
-                    self.logger.info("Subsystem NQN will not be changed")
-                else:
-                    group_name_to_use = self.gateway_group.replace(
-                        GatewayState.OMAP_KEY_DELIMITER, "-")
-                    request.subsystem_nqn += f".{group_name_to_use}"
-                    request.no_group_append = True
-                    self.logger.info(f"Subsystem NQN was changed to {request.subsystem_nqn}, "
-                                     f"adding the group name")
             errmsg = ""
             try:
                 subsys_using_serial = None
@@ -2426,7 +2426,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
         error_message = ""
         if (request.network_mask or request.use_group_config_network_masks) and context:
             try:
-                rt = self._create_auto_listeners_safe(request)
+                rt = self._create_auto_listeners_safe(request, None)
                 error_message = rt.error_message
             except Exception:
                 error_message = f"Created subsystem {request.subsystem_nqn}. " \
@@ -2546,31 +2546,33 @@ class GatewayService(pb2_grpc.GatewayServicer):
 
         return final_err_msg, succeeded
 
-    def _create_auto_listeners_safe(self, request):
+    def _create_auto_listeners_safe(self, request, context):
         """
         Internal method - Automatically create listeners for IPs within subnet of 'network_mask',
         or of the gateway group's 'listener_network_masks' if 'use_group_config_network_masks'
         request: create_subsystem_req type
         """
 
-        omap_lock = self.omap_lock.get_omap_lock_to_use(None)
+        assert self.rpc_lock.locked(), "RPC is unlocked when calling _create_auto_listeners_safe()"
+        omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
             # we are in the middle of an update, so we can't rely on the local state
             listener_prefix = GatewayState.build_partial_listener_key(
                 request.subsystem_nqn, None)
             state = self.gateway_state.omap.get_state()
-            has_manual_listener = False
-            for key in (state or {}):
-                if key.startswith(listener_prefix):
-                    has_manual_listener = True
-                    break
-            if has_manual_listener:
-                self.logger.warning(
-                    f"Subsystem {request.subsystem_nqn} has manual listener(s). A "
-                    f"subsystem can only use manual listeners or network mask, not "
-                    f"both. This legacy configuration is kept for backward "
-                    f"compatibility; remove either the manual listener(s) or the "
-                    f"network mask.")
+
+        has_manual_listener = False
+        for key in (state or {}):
+            if key.startswith(listener_prefix):
+                has_manual_listener = True
+                break
+        if has_manual_listener:
+            self.logger.warning(
+                f"Subsystem {request.subsystem_nqn} has manual listener(s). A "
+                f"subsystem can only use manual listeners or network mask, not "
+                f"both. This legacy configuration is kept for backward "
+                f"compatibility; remove either the manual listener(s) or the "
+                f"network mask.")
 
         final_err_msg = ""
         if request.use_group_config_network_masks:
@@ -2592,8 +2594,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
         Create auto-listeners for request.network_mask (Internal method)
         request: create_subsystem_req type
         """
-        with self.rpc_lock:
-            return self._create_auto_listeners_safe(request)
+        return self.execute_grpc_function(self._create_auto_listeners_safe, request, "context")
 
     def add_subsystem_network_safe(self, request, context):
 
@@ -2624,6 +2625,10 @@ class GatewayService(pb2_grpc.GatewayServicer):
         err_msg = ""
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{failure_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.gw_refresh_network_status(status=errno.ENOENT, error_message=errmsg)
             subsys_entry = None
             state = self.gateway_state.local.get_state()
             subsys_key = GatewayState.build_subsystem_key(request.subsystem_nqn)
@@ -2727,6 +2732,10 @@ class GatewayService(pb2_grpc.GatewayServicer):
         err_msg = ""
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{failure_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.gw_refresh_network_status(status=errno.ENOENT, error_message=errmsg)
             subsys_entry = None
             state = self.gateway_state.local.get_state()
             subsys_key = GatewayState.build_subsystem_key(request.subsystem_nqn)
@@ -2821,17 +2830,15 @@ class GatewayService(pb2_grpc.GatewayServicer):
             return pb2.gw_refresh_network_status(status=errno.EINVAL, error_message=errmsg)
 
         failure_prefix = f"Failure refreshing network for subsystem {request.subsystem_nqn}"
-
-        if request.subsystem_nqn not in self.subsys_serial:
-            errmsg = f"{failure_prefix}: subsystem {request.subsystem_nqn} not found"
-            self.logger.error(errmsg)
-            return pb2.gw_refresh_network_status(status=errno.ENOENT, error_message=errmsg)
-
         final_err_msg = ""
         added = []
         removed = []
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{failure_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.gw_refresh_network_status(status=errno.ENOENT, error_message=errmsg)
             subsys_entry = None
             state = self.gateway_state.local.get_state()
             subsys_key = GatewayState.build_subsystem_key(request.subsystem_nqn)
@@ -2931,6 +2938,10 @@ class GatewayService(pb2_grpc.GatewayServicer):
         removed = []
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{failure_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.gw_refresh_network_status(status=errno.ENOENT, error_message=errmsg)
             subsys_entry = None
             state = self.gateway_state.local.get_state()
             subsys_key = GatewayState.build_subsystem_key(request.subsystem_nqn)
@@ -3075,12 +3086,6 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        # If this is not set the subsystem was not created yet
-        if subsys not in self.subsys_serial:
-            errmsg = f"{error_prefix}: Can't find subsystem {subsys}"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
-
         if not GatewayUtils.is_valid_host_name(endpoint.address):
             errmsg = f"{error_prefix}: Invalid KMIP server endpoint " \
                      f"address \"{endpoint.address}\""
@@ -3121,6 +3126,11 @@ class GatewayService(pb2_grpc.GatewayServicer):
 
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
+            # If this is not set the subsystem was not created yet
+            if subsys not in self.subsys_serial:
+                errmsg = f"{error_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
             if context:
                 # Update gateway state
                 try:
@@ -3236,12 +3246,6 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        # If this is not set the subsystem was not created yet
-        if subsys not in self.subsys_serial:
-            errmsg = f"{error_prefix}: Can't find subsystem {subsys}"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
-
         if not GatewayUtils.is_valid_host_name(endpoint.address):
             errmsg = f"{error_prefix}: Invalid KMIP server endpoint " \
                      f"address \"{endpoint.address}\""
@@ -3259,6 +3263,11 @@ class GatewayService(pb2_grpc.GatewayServicer):
 
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
+            # If this is not set the subsystem was not created yet
+            if subsys not in self.subsys_serial:
+                errmsg = f"{error_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
             if context:
                 # Update gateway state
                 try:
@@ -3471,6 +3480,28 @@ class GatewayService(pb2_grpc.GatewayServicer):
 
             return self.remove_subsystem_from_state(request.subsystem_nqn, context)
 
+    def delete_subsystem_pre_ops(self, request, context):
+        """Run some ops before deleting a subsystem."""
+
+        assert self.rpc_lock.locked(), "RPC is unlocked when calling delete_subsystem_pre_ops()"
+        delete_subsystem_error_prefix = f"Failure deleting subsystem {request.subsystem_nqn}"
+        ns_list = []
+        omap_lock = self.omap_lock.get_omap_lock_to_use(context)
+        with omap_lock:
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{delete_subsystem_error_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                status = errno.ENOENT if context else 0
+                return (pb2.req_status(status=status, error_message=errmsg), None)
+
+            if context:
+                if self.subsystem_has_listeners(request.subsystem_nqn):
+                    self.logger.warning(f"About to delete subsystem {request.subsystem_nqn} "
+                                        f"which has a listener defined")
+                ns_list = self.get_subsystem_namespaces(request.subsystem_nqn)
+
+        return (pb2.req_status(status=0, error_message=""), ns_list)
+
     def delete_subsystem(self, request, context=None):
         """Deletes a subsystem."""
 
@@ -3485,12 +3516,6 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        if request.subsystem_nqn not in self.subsys_serial:
-            errmsg = f"{delete_subsystem_error_prefix}: No such subsystem"
-            self.logger.error(errmsg)
-            status = errno.ENOENT if context else 0
-            return pb2.req_status(status=status, error_message=errmsg)
-
         if self.verify_nqns:
             rc = GatewayUtils.is_valid_nqn(request.subsystem_nqn)
             if rc[0] != 0:
@@ -3503,12 +3528,14 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        ns_list = []
-        if context:
-            if self.subsystem_has_listeners(request.subsystem_nqn):
-                self.logger.warning(f"About to delete subsystem {request.subsystem_nqn} "
-                                    f"which has a listener defined")
-            ns_list = self.get_subsystem_namespaces(request.subsystem_nqn)
+        ret = self.execute_grpc_function(self.delete_subsystem_pre_ops, request, context,
+                                         f"{delete_subsystem_error_prefix}: ")
+        if (ret[0].status != 0) or ret[0].error_message:
+            return ret[0]
+
+        ns_list = ret[1]
+        if not ns_list:
+            ns_list = []
 
         # We found a namespace still using this subsystem and --force wasn't used fail with EBUSY
         if not request.force and len(ns_list) > 0:
@@ -3638,7 +3665,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
                          f"{rbd_msg}{degraded_msg}context: {context}{peer_msg}")
 
         if subsystem_nqn not in self.subsys_serial:
-            errmsg = f"{add_namespace_error_prefix}: No such subsystem"
+            errmsg = f"{add_namespace_error_prefix}: Subsystem not found"
             self.logger.error(errmsg)
             return pb2.nsid_status(status=errno.ENOENT, error_message=errmsg)
 
@@ -3760,6 +3787,10 @@ class GatewayService(pb2_grpc.GatewayServicer):
         ana_grpids = []
         ana_states = []
         new_ana_states = []
+        # Take OMAP lock to ensure the local state is up to date
+        omap_lock = self.omap_lock.get_omap_lock_to_use(context)
+        with omap_lock:
+            pass
         try:
             # =====================================================================
             # PHASE 1: Collect the new ANA states, don't publish them locally yet
@@ -4106,27 +4137,27 @@ class GatewayService(pb2_grpc.GatewayServicer):
                     self.logger.error(errmsg)
                     return pb2.nsid_status(status=errno.ENODEV, error_message=errmsg)
 
-            if request.nsid:
-                ns = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
-                                                                      request.nsid)
-                if not ns.empty():
-                    errmsg = f"Failure adding namespace, ID {request.nsid} is already in use"
-                    self.logger.error(errmsg)
-                    return pb2.nsid_status(status=errno.EEXIST, error_message=errmsg)
-
-            ns = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
-                                                                  None, request.uuid)
-            if not ns.empty():
-                errmsg = f"Failure adding namespace, UUID {request.uuid} is already in use"
-                self.logger.error(errmsg)
-                return pb2.nsid_status(status=errno.EEXIST, error_message=errmsg)
-
         anagrp = request.anagrpid
         assert anagrp != 0, "Chosen load balancing group is 0"
         bdev_name = GatewayService.find_unique_bdev_name(request.uuid)
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
             if context:
+                if request.nsid:
+                    ns = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
+                                                                          request.nsid)
+                    if not ns.empty():
+                        errmsg = f"Failure adding namespace, ID {request.nsid} is already in use"
+                        self.logger.error(errmsg)
+                        return pb2.nsid_status(status=errno.EEXIST, error_message=errmsg)
+
+                ns = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
+                                                                      None, request.uuid)
+                if not ns.empty():
+                    errmsg = f"Failure adding namespace, UUID {request.uuid} is already in use"
+                    self.logger.error(errmsg)
+                    return pb2.nsid_status(status=errno.EEXIST, error_message=errmsg)
+
                 errmsg, ns_nqn = self.check_if_image_used(request.rbd_pool_name,
                                                           request.rbd_image_name,
                                                           request.rados_namespace_name,
@@ -4290,15 +4321,6 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
 
-        find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
-            request.subsystem_nqn, request.nsid)
-
-        if find_ret.empty():
-            errmsg = f"{change_lb_group_failure_prefix}: Namespace not found"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
-        anagrpid = abs(find_ret.anagrpid)
-
         # below checks are legal only if command is initiated by local cli or is sent from
         # the local rebalance logic.
         if context:
@@ -4324,6 +4346,21 @@ class GatewayService(pb2_grpc.GatewayServicer):
 
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
+            # If this is not set the subsystem was not created yet
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{change_lb_group_failure_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
+
+            find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
+                request.subsystem_nqn, request.nsid)
+
+            if find_ret.empty():
+                errmsg = f"{change_lb_group_failure_prefix}: Namespace not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+            anagrpid = abs(find_ret.anagrpid)
+
             ns_entry = None
             ns_key = GatewayState.build_namespace_key(request.subsystem_nqn, request.nsid)
             if context:
@@ -4501,48 +4538,49 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
 
-        # If this is not set the subsystem was not created yet
-        if request.subsystem_nqn not in self.subsys_serial:
-            errmsg = f"{failure_prefix}: Can't find subsystem"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
-
-        find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
-            request.subsystem_nqn, request.nsid)
-        if find_ret.empty():
-            errmsg = f"{failure_prefix}: Can't find namespace"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
-
-        if find_ret.host_count() > 0 and request.auto_visible:
-            if request.force:
-                self.logger.warning(f"Asking to change visibility of namespace {request.nsid} "
-                                    f"in {request.subsystem_nqn} to be visible to all hosts "
-                                    f"while there are already hosts added to it. Will continue "
-                                    f"as the \"force\" parameter was used but these hosts "
-                                    f"will be removed from the namespace.")
-            else:
-                errmsg = f"{failure_prefix}: Asking to change visibility of namespace to be " \
-                         f"visible to all hosts while there are already hosts added to it. " \
-                         f"Either remove these hosts or use the \"force\" parameter"
-                self.logger.error(errmsg)
-                return pb2.req_status(status=errno.EBUSY, error_message=errmsg)
-
-        if self.subsystem_has_connections(request.subsystem_nqn):
-            if request.force:
-                self.logger.warning(f"Asking to change visibility of namespace {request.nsid} "
-                                    f"in {request.subsystem_nqn} while there are active "
-                                    f"connections on the subsystem, will continue as the "
-                                    f"\"force\" parameter was used.")
-            else:
-                errmsg = f"{failure_prefix}: Asking to change visibility of namespace while " \
-                         f"there are active connections on the subsystem, please disconnect " \
-                         f"them or use the \"force\" parameter."
-                self.logger.error(errmsg)
-                return pb2.req_status(status=errno.EBUSY, error_message=errmsg)
-
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
+            # If this is not set the subsystem was not created yet
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{failure_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
+
+            find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
+                request.subsystem_nqn, request.nsid)
+
+            if find_ret.empty():
+                errmsg = f"{failure_prefix}: Namespace not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+
+            if find_ret.host_count() > 0 and request.auto_visible:
+                if request.force:
+                    self.logger.warning(f"Asking to change visibility of namespace {request.nsid} "
+                                        f"in {request.subsystem_nqn} to be visible to all hosts "
+                                        f"while there are already hosts added to it. Will continue "
+                                        f"as the \"force\" parameter was used but these hosts "
+                                        f"will be removed from the namespace.")
+                else:
+                    errmsg = f"{failure_prefix}: Asking to change visibility of namespace to be " \
+                             f"visible to all hosts while there are already hosts added to it. " \
+                             f"Either remove these hosts or use the \"force\" parameter"
+                    self.logger.error(errmsg)
+                    return pb2.req_status(status=errno.EBUSY, error_message=errmsg)
+
+            if self.subsystem_has_connections(request.subsystem_nqn):
+                if request.force:
+                    self.logger.warning(f"Asking to change visibility of namespace {request.nsid} "
+                                        f"in {request.subsystem_nqn} while there are active "
+                                        f"connections on the subsystem, will continue as the "
+                                        f"\"force\" parameter was used.")
+                else:
+                    errmsg = f"{failure_prefix}: Asking to change visibility of namespace while " \
+                             f"there are active connections on the subsystem, please disconnect " \
+                             f"them or use the \"force\" parameter."
+                    self.logger.error(errmsg)
+                    return pb2.req_status(status=errno.EBUSY, error_message=errmsg)
+
             ns_entry = None
             if context:
                 # notice that the local state might not be up to date in case we're in the middle
@@ -4642,7 +4680,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
         if not request.subsystem_nqn:
             errmsg = "Failure changing location for namespace, missing subsystem NQN"
             self.logger.error(errmsg)
-            return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
+            return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
 
         if not request.nsid:
             errmsg = f"Failure changing location for namespace in {request.subsystem_nqn}: " \
@@ -4650,28 +4688,29 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
 
-        # If this is not set the subsystem was not created yet
-        if request.subsystem_nqn not in self.subsys_serial:
-            errmsg = f"{failure_prefix}: Can't find subsystem"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
-
-        find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
-            request.subsystem_nqn, request.nsid)
-        if find_ret.empty():
-            errmsg = f"{failure_prefix}: Can't find namespace"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
-        self.ceph_utils.get_number_created_gateways(self.gateway_pool,
-                                                    self.gateway_group, False)
+        self.ceph_utils.get_number_created_gateways(self.gateway_pool, self.gateway_group, False)
         loc_grps_list = self.ceph_utils.get_ana_grp_list_per_location(request.location)
         if len(loc_grps_list) == 0:
-            errmsg = (f"Failure change namespace location, ID {request.nsid}"
-                      f" invalid location {request.location}")
+            errmsg = (f"{failure_prefix}: Invalid location \"{request.location}\"")
             self.logger.error(errmsg)
-            return pb2.nsid_status(status=errno.ENODEV, error_message=errmsg)
+            return pb2.nsid_status(status=errno.EINVAL, error_message=errmsg)
+
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
+            # If this is not set the subsystem was not created yet
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{failure_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
+
+            find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
+                request.subsystem_nqn, request.nsid)
+
+            if find_ret.empty():
+                errmsg = f"{failure_prefix}: Namespace not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+
             ns_entry = None
             if context:
                 # notice that the local state might not be up to date in case we're in the middle
@@ -4684,8 +4723,8 @@ class GatewayService(pb2_grpc.GatewayServicer):
                     ns_entry = json_format.Parse(state_ns, pb2.namespace_add_req(),
                                                  ignore_unknown_fields=True)
                     if ns_entry.location == request.location:
-                        self.logger.warning(f"No change to namespace {request.nsid} in "
-                                            f"{request.subsystem_nqn} location, nothing to do")
+                        self.logger.warning(f"No location change for namespace {request.nsid} in "
+                                            f"{request.subsystem_nqn}, nothing to do")
                         return pb2.req_status(status=0, error_message="")
                 except Exception:
                     errmsg = f"{failure_prefix}: Can't find entry for namespace"
@@ -4746,33 +4785,34 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        # If this is not set the subsystem was not created yet
-        if request.subsystem_nqn not in self.subsys_serial:
-            errmsg = f"Failure setting RBD trash image flag for namespace {request.nsid}, " \
-                     f"can't find subsystem \"{request.subsystem_nqn}\""
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
-
-        find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
-            request.subsystem_nqn, request.nsid)
-        if find_ret.empty():
-            errmsg = f"{failure_prefix}: Can't find namespace"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
-
-        if request.trash_image:
-            if find_ret.trash_image:
-                self.logger.warning(f"Namespace {request.nsid} in {request.subsystem_nqn} already"
-                                    f" has the RBD trash image flag set, nothing to do")
-                return pb2.req_status(status=0, error_message="")
-        else:
-            if not find_ret.trash_image:
-                self.logger.warning(f"Namespace {request.nsid} in {request.subsystem_nqn} already"
-                                    f" has the RBD trash image flag reset, nothing to do")
-                return pb2.req_status(status=0, error_message="")
-
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
+            # If this is not set the subsystem was not created yet
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{failure_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
+
+            find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
+                request.subsystem_nqn, request.nsid)
+
+            if find_ret.empty():
+                errmsg = f"{failure_prefix}: Namespace not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+
+            if request.trash_image:
+                if find_ret.trash_image:
+                    self.logger.warning(f"Namespace {request.nsid} in {request.subsystem_nqn} "
+                                        f"already has the RBD trash image flag set, nothing to do")
+                    return pb2.req_status(status=0, error_message="")
+            else:
+                if not find_ret.trash_image:
+                    self.logger.warning(f"Namespace {request.nsid} in {request.subsystem_nqn} "
+                                        f"already has the RBD trash image flag reset, "
+                                        f"nothing to do")
+                    return pb2.req_status(status=0, error_message="")
+
             ns_entry = None
             if context:
                 # notice that the local state might not be up to date in case we're in the middle
@@ -4877,48 +4917,48 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        # If this is not set the subsystem was not created yet
-        if request.subsystem_nqn not in self.subsys_serial:
-            errmsg = f"Failure setting auto resize flag for namespace {request.nsid}, " \
-                     f"can't find subsystem \"{request.subsystem_nqn}\""
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
+        omap_lock = self.omap_lock.get_omap_lock_to_use(context)
+        with omap_lock:
+            # If this is not set the subsystem was not created yet
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{failure_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
 
-        find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
-            request.subsystem_nqn, request.nsid)
-        if find_ret.empty():
-            errmsg = f"{failure_prefix}: Can't find namespace"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+            find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
+                request.subsystem_nqn, request.nsid)
 
-        if not find_ret.pool:
-            errmsg = f"{failure_prefix}: Can't find namespace RBD pool"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+            if find_ret.empty():
+                errmsg = f"{failure_prefix}: Namespace not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
 
-        if not find_ret.image:
-            errmsg = f"{failure_prefix}: Can't find namespace RBD image"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+            if not find_ret.pool:
+                errmsg = f"{failure_prefix}: Can't find namespace RBD pool"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
 
-        if context:
-            # As all gateways use the same RBD image, do it only once
-            try:
-                self._set_image_auto_resize(find_ret.pool, find_ret.image,
-                                            find_ret.rados_namespace_name, request.auto_resize)
-            except Exception:
-                errmsg = f"Error setting auto resize flag for image " \
-                         f"{find_ret.pool}/{find_ret.image}"
-                self.logger.exception(f"{errmsg}")
-                return pb2.req_status(status=errno.EIO, error_message=errmsg)
+            if not find_ret.image:
+                errmsg = f"{failure_prefix}: Can't find namespace RBD image"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
 
-            ns_entry = None
-            ns_key = GatewayState.build_namespace_key(request.subsystem_nqn, request.nsid)
-            omap_lock = self.omap_lock.get_omap_lock_to_use(context)
-            with omap_lock:
+            if context:
+                # As all gateways use the same RBD image, do it only once
+                try:
+                    self._set_image_auto_resize(find_ret.pool, find_ret.image,
+                                                find_ret.rados_namespace_name, request.auto_resize)
+                except Exception:
+                    errmsg = f"Error setting auto resize flag for image " \
+                             f"{find_ret.pool}/{find_ret.image}"
+                    self.logger.exception(f"{errmsg}")
+                    return pb2.req_status(status=errno.EIO, error_message=errmsg)
+
+                ns_entry = None
+                ns_key = GatewayState.build_namespace_key(request.subsystem_nqn, request.nsid)
 
                 if request.auto_resize:
-                    # If auto resize is enabled, we no need to send explicit refresh size requests
+                    # If auto resize is enabled, no need to send explicit refresh size requests
                     try:
                         self.gateway_state.remove_namespace_refresh_size(request.subsystem_nqn,
                                                                          str(request.nsid))
@@ -5260,20 +5300,19 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.list_namespaces_io_stats_info(status=errno.EINVAL, error_message=errmsg)
 
-        # If this is not set the subsystem was not created yet
-        if request.subsystem_nqn and (request.subsystem_nqn not in self.subsys_serial):
-            errmsg = f"Failure getting IO stats for namespace {request.nsid}, can't find " \
-                     f"subsystem \"{request.subsystem_nqn}\""
-            self.logger.error(errmsg)
-            return pb2.list_namespaces_io_stats_info(status=errno.ENOENT, error_message=errmsg)
-
         target_bdev_name = None
         with self.rpc_lock:
+            # If this is not set the subsystem was not created yet
+            if request.subsystem_nqn and (request.subsystem_nqn not in self.subsys_serial):
+                errmsg = f"Failure getting IO stats for namespace {request.nsid}, can't find " \
+                         f"subsystem \"{request.subsystem_nqn}\""
+                self.logger.error(errmsg)
+                return pb2.list_namespaces_io_stats_info(status=errno.ENOENT, error_message=errmsg)
             if request.nsid:
                 find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
                     request.subsystem_nqn, request.nsid)
                 if find_ret.empty():
-                    errmsg = f"{failure_prefix}: Can't find namespace"
+                    errmsg = f"{failure_prefix}: Namespace not found"
                     self.logger.error(errmsg)
                     return pb2.list_namespaces_io_stats_info(status=errno.ENODEV,
                                                              error_message=errmsg)
@@ -5404,7 +5443,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
             if find_ret.empty():
                 return pb2.namespace_io_stats_info(
                     status=errno.ENODEV,
-                    error_message=f"{failure_prefix}: Can't find namespace"
+                    error_message=f"{failure_prefix}: Namespace not found"
                 )
             uuid = find_ret.uuid
 
@@ -5491,96 +5530,98 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        # If this is not set the subsystem was not created yet
-        if request.subsystem_nqn not in self.subsys_serial:
-            errmsg = f"{failure_prefix}: Can't find subsystem"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
-
-        find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
-            request.subsystem_nqn, request.nsid)
-        if find_ret.empty():
-            errmsg = f"{failure_prefix}: Can't find namespace"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
-        bdev_name = find_ret.bdev
-        if not bdev_name:
-            errmsg = f"{failure_prefix}: Can't find associated block device"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
-
-        try:
-            if self.ceph_utils.were_image_qos_limits_changed(find_ret.pool, find_ret.image,
-                                                             find_ret.rados_namespace_name):
-                if request.force:
-                    _msg = f"The QOS limits for image " \
-                           f"{find_ret.pool}/{find_ret.image} were changed, will " \
-                           f"continue as the \"--force\" parameter was used"
-                    self.logger.warning(_msg)
-                    wrn_msg = self.append_message(wrn_msg, _msg)
-                else:
-                    errmsg = f"{failure_prefix}: QOS limits were changed for RBD image " \
-                             f"{find_ret.pool}/{find_ret.image}, use the \"--force\" parameter " \
-                             f"to set limits anyway"
-                    self.logger.error(errmsg)
-                    status = errno.EEXIST if context else 0
-                    return pb2.req_status(status=status, error_message=errmsg)
-        except Exception:
-            _msg = f"Error trying to get the config attributes of image " \
-                   f"{find_ret.pool}/{find_ret.image}, can't check " \
-                   f"for QOS changes"
-            self.logger.warning(_msg)
-            wrn_msg = self.append_message(wrn_msg, _msg)
-
-        if GatewayService.is_optional_field_in_message(request, "rw_ios_per_second"):
-            if request.rw_ios_per_second % 1000 != 0:
-                rounded_rate = int((request.rw_ios_per_second + 1000) / 1000) * 1000
-                _msg = f"IOs per second {request.rw_ios_per_second} will be " \
-                       f"rounded up to {rounded_rate}"
-                self.logger.warning(_msg)
-                wrn_msg = self.append_message(wrn_msg, _msg)
-
-        if GatewayService.is_optional_field_in_message(request, "rw_mbytes_per_second"):
-            if request.rw_mbytes_per_second > max_mb_per_second:
-                _msg = f"Read/Write megabytes per second " \
-                       f"{request.rw_mbytes_per_second} is too big, " \
-                       f"it will be truncated to {max_mb_per_second}"
-                self.logger.warning(_msg)
-                wrn_msg = self.append_message(wrn_msg, _msg)
-
-        if GatewayService.is_optional_field_in_message(request, "r_mbytes_per_second"):
-            if request.r_mbytes_per_second > max_mb_per_second:
-                _msg = f"Read megabytes per second " \
-                       f"{request.r_mbytes_per_second} is too big, " \
-                       f"it will be truncated to {max_mb_per_second}"
-                self.logger.warning(_msg)
-                wrn_msg = self.append_message(wrn_msg, _msg)
-
-        if GatewayService.is_optional_field_in_message(request, "w_mbytes_per_second"):
-            if request.w_mbytes_per_second > max_mb_per_second:
-                _msg = f"Write megabytes per second " \
-                       f"{request.w_mbytes_per_second} is too big, " \
-                       f"it will be truncated to {max_mb_per_second}"
-                self.logger.warning(_msg)
-                wrn_msg = self.append_message(wrn_msg, _msg)
-
-        set_qos_limits_args = {}
-        set_qos_limits_args["name"] = bdev_name
-        if GatewayService.is_optional_field_in_message(request, "rw_ios_per_second"):
-            set_qos_limits_args["rw_ios_per_sec"] = request.rw_ios_per_second
-        if GatewayService.is_optional_field_in_message(request, "rw_mbytes_per_second"):
-            set_qos_limits_args["rw_mbytes_per_sec"] = request.rw_mbytes_per_second
-        if GatewayService.is_optional_field_in_message(request, "r_mbytes_per_second"):
-            set_qos_limits_args["r_mbytes_per_sec"] = request.r_mbytes_per_second
-        if GatewayService.is_optional_field_in_message(request, "w_mbytes_per_second"):
-            set_qos_limits_args["w_mbytes_per_sec"] = request.w_mbytes_per_second
-        if self.spdk_qos_timeslice:
-            set_qos_limits_args["timeslice_in_usecs"] = self.spdk_qos_timeslice
-
-        ns_qos_entry = None
-        ns_qos_key = GatewayState.build_namespace_qos_key(request.subsystem_nqn, request.nsid)
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
+            # If this is not set the subsystem was not created yet
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{failure_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
+
+            find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(
+                request.subsystem_nqn, request.nsid)
+
+            if find_ret.empty():
+                errmsg = f"{failure_prefix}: Namespace not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+
+            bdev_name = find_ret.bdev
+            if not bdev_name:
+                errmsg = f"{failure_prefix}: Can't find associated block device"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+
+            try:
+                if self.ceph_utils.were_image_qos_limits_changed(find_ret.pool, find_ret.image,
+                                                                 find_ret.rados_namespace_name):
+                    if request.force:
+                        _msg = f"The QOS limits for image " \
+                               f"{find_ret.pool}/{find_ret.image} were changed, will " \
+                               f"continue as the \"--force\" parameter was used"
+                        self.logger.warning(_msg)
+                        wrn_msg = self.append_message(wrn_msg, _msg)
+                    else:
+                        errmsg = f"{failure_prefix}: QOS limits were changed for RBD image " \
+                                 f"{find_ret.pool}/{find_ret.image}, use the \"--force\" " \
+                                 f"parameter to set limits anyway"
+                        self.logger.error(errmsg)
+                        status = errno.EEXIST if context else 0
+                        return pb2.req_status(status=status, error_message=errmsg)
+            except Exception:
+                _msg = f"Error trying to get the config attributes of image " \
+                       f"{find_ret.pool}/{find_ret.image}, can't check " \
+                       f"for QOS changes"
+                self.logger.warning(_msg)
+                wrn_msg = self.append_message(wrn_msg, _msg)
+
+            if GatewayService.is_optional_field_in_message(request, "rw_ios_per_second"):
+                if request.rw_ios_per_second % 1000 != 0:
+                    rounded_rate = int((request.rw_ios_per_second + 1000) / 1000) * 1000
+                    _msg = f"IOs per second {request.rw_ios_per_second} will be " \
+                           f"rounded up to {rounded_rate}"
+                    self.logger.warning(_msg)
+                    wrn_msg = self.append_message(wrn_msg, _msg)
+
+            if GatewayService.is_optional_field_in_message(request, "rw_mbytes_per_second"):
+                if request.rw_mbytes_per_second > max_mb_per_second:
+                    _msg = f"Read/Write megabytes per second " \
+                           f"{request.rw_mbytes_per_second} is too big, " \
+                           f"it will be truncated to {max_mb_per_second}"
+                    self.logger.warning(_msg)
+                    wrn_msg = self.append_message(wrn_msg, _msg)
+
+            if GatewayService.is_optional_field_in_message(request, "r_mbytes_per_second"):
+                if request.r_mbytes_per_second > max_mb_per_second:
+                    _msg = f"Read megabytes per second " \
+                           f"{request.r_mbytes_per_second} is too big, " \
+                           f"it will be truncated to {max_mb_per_second}"
+                    self.logger.warning(_msg)
+                    wrn_msg = self.append_message(wrn_msg, _msg)
+
+            if GatewayService.is_optional_field_in_message(request, "w_mbytes_per_second"):
+                if request.w_mbytes_per_second > max_mb_per_second:
+                    _msg = f"Write megabytes per second " \
+                           f"{request.w_mbytes_per_second} is too big, " \
+                           f"it will be truncated to {max_mb_per_second}"
+                    self.logger.warning(_msg)
+                    wrn_msg = self.append_message(wrn_msg, _msg)
+
+            set_qos_limits_args = {}
+            set_qos_limits_args["name"] = bdev_name
+            if GatewayService.is_optional_field_in_message(request, "rw_ios_per_second"):
+                set_qos_limits_args["rw_ios_per_sec"] = request.rw_ios_per_second
+            if GatewayService.is_optional_field_in_message(request, "rw_mbytes_per_second"):
+                set_qos_limits_args["rw_mbytes_per_sec"] = request.rw_mbytes_per_second
+            if GatewayService.is_optional_field_in_message(request, "r_mbytes_per_second"):
+                set_qos_limits_args["r_mbytes_per_sec"] = request.r_mbytes_per_second
+            if GatewayService.is_optional_field_in_message(request, "w_mbytes_per_second"):
+                set_qos_limits_args["w_mbytes_per_sec"] = request.w_mbytes_per_second
+            if self.spdk_qos_timeslice:
+                set_qos_limits_args["timeslice_in_usecs"] = self.spdk_qos_timeslice
+
+            ns_qos_entry = None
+            ns_qos_key = GatewayState.build_namespace_qos_key(request.subsystem_nqn, request.nsid)
             if context:
                 state = self.gateway_state.local.get_state()
                 try:
@@ -5682,50 +5723,51 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        # If this is not set the subsystem was not created yet
-        if request.subsystem_nqn not in self.subsys_serial:
-            errmsg = f"{failure_prefix}: Can't find subsystem"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
-
         if request.new_size < 0:
             errmsg = f"{failure_prefix}: New size must be positive"
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
-                                                                    request.nsid)
-        if find_ret.empty():
-            errmsg = f"{failure_prefix}: Can't find namespace"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
-        bdev_name = find_ret.bdev
-        if not bdev_name:
-            errmsg = f"{failure_prefix}: Can't find associated block device"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+        omap_lock = self.omap_lock.get_omap_lock_to_use(context)
+        with omap_lock:
+            # If this is not set the subsystem was not created yet
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{failure_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
 
-        if find_ret.is_degraded():
-            errmsg = f"Namespace {request.nsid} on {request.subsystem_nqn} is degraded," \
-                     f" no resize was done"
-            self.logger.warning(errmsg)
-            return pb2.req_status(status=0, error_message=errmsg)
+            find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
+                                                                        request.nsid)
+            if find_ret.empty():
+                errmsg = f"{failure_prefix}: Namespace not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
 
-        ret = self.resize_rbd_bdev(bdev_name, request.new_size, peer_msg)
+            bdev_name = find_ret.bdev
+            if not bdev_name:
+                errmsg = f"{failure_prefix}: Can't find associated block device"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
 
-        if ret.status != 0:
-            errmsg = f"Failure resizing namespace {request.nsid} on " \
-                     f"{request.subsystem_nqn}: {ret.error_message}"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=ret.status, error_message=errmsg)
+            if find_ret.is_degraded():
+                errmsg = f"Namespace {request.nsid} on {request.subsystem_nqn} is degraded," \
+                         f" no resize was done"
+                self.logger.warning(errmsg)
+                return pb2.req_status(status=0, error_message=errmsg)
 
-        if request.new_size > 0:
-            find_ret.set_image_was_shrunk(False)
+            ret = self.resize_rbd_bdev(bdev_name, request.new_size, peer_msg)
 
-        # If auto resize is disabled, we need to trigger a size refresh for other gateways
-        if context and not find_ret.auto_resize:
-            omap_lock = self.omap_lock.get_omap_lock_to_use(context)
-            with omap_lock:
+            if ret.status != 0:
+                errmsg = f"Failure resizing namespace {request.nsid} on " \
+                         f"{request.subsystem_nqn}: {ret.error_message}"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=ret.status, error_message=errmsg)
+
+            if request.new_size > 0:
+                find_ret.set_image_was_shrunk(False)
+
+            # If auto resize is disabled, we need to trigger a size refresh for other gateways
+            if context and not find_ret.auto_resize:
                 try:
                     self.gateway_state.add_namespace_refresh_size(request.subsystem_nqn,
                                                                   request.nsid)
@@ -5747,6 +5789,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
         """Unpin namespace load balancing group"""
 
         assert self.rpc_lock.locked(), "RPC is unlocked when calling namespace_unpin_safe()"
+        assert context, "Shouldn't get here on an update"
         failure_prefix = f"Failure unpinning load balancing group for namespace {request.nsid} " \
                          f"on {request.subsystem_nqn}"
         peer_msg = self.get_peer_message(context)
@@ -5765,26 +5808,21 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        # If this is not set the subsystem was not created yet
-        if request.subsystem_nqn not in self.subsys_serial:
-            errmsg = f"{failure_prefix}: Can't find subsystem"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
-
-        if context is None:
-            # Do nothing on an update
-            return pb2.req_status(status=0, error_message="")
-
-        local_ns = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
-                                                                    request.nsid)
-        if local_ns.empty():
-            errmsg = f"{failure_prefix}: Can't find namespace {request.nsid} in " \
-                     f"{request.subsystem_nqn}"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
-
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
+            # If this is not set the subsystem was not created yet
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{failure_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
+
+            local_ns = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
+                                                                        request.nsid)
+            if local_ns.empty():
+                errmsg = f"{failure_prefix}: Namespace not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+
             ns_entry = None
             ns_key = GatewayState.build_namespace_key(request.subsystem_nqn, request.nsid)
             # notice that the local state might not be up to date in case we're in the
@@ -5858,6 +5896,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
         """Delete a namespace."""
 
         assert self.rpc_lock.locked(), "RPC is unlocked when calling namespace_delete_safe()"
+        failure_prefix = f"Failure deleting namespace {request.nsid} from {request.subsystem_nqn}"
         if not request.nsid:
             errmsg = "Failure deleting namespace, missing ID"
             self.logger.error(errmsg)
@@ -5868,62 +5907,61 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        # If this is not set the subsystem was not created yet
-        if request.subsystem_nqn not in self.subsys_serial:
-            errmsg = f"Failure deleting namespace {request.nsid}, can't find subsystem " \
-                     f"\"{request.subsystem_nqn}\""
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
-
-        peer_msg = self.get_peer_message(context)
-        i_am_sure_msg = "I am sure, " if request.i_am_sure else ""
-        self.logger.info(f"Received request to delete namespace {request.nsid} from "
-                         f"{request.subsystem_nqn}, {i_am_sure_msg}"
-                         f"context: {context}{peer_msg}")
-
-        find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
-                                                                    request.nsid)
-        if find_ret.empty():
-            errmsg = f"Failure deleting namespace {request.nsid}: Can't find namespace"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
-
-        is_degraded = find_ret.is_degraded()
-        trash_image = find_ret.trash_image
-        bdev_name = find_ret.bdev
-        if trash_image and not request.i_am_sure:
-            errmsg = f"Failure deleting namespace {request.nsid} from " \
-                     f"{request.subsystem_nqn}: Confirmation for trashing " \
-                     f"RBD image is needed.\nIn order to delete the namespace " \
-                     f"either repeat the command using the \"--i-am-sure\" " \
-                     f"parameter,\nor reset the RBD trash image flag using " \
-                     f"the \"namespace set_rbd_trash_image \" CLI command " \
-                     f"on subsystem {request.subsystem_nqn} " \
-                     f"and NSID {request.nsid}"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
-
-        if not bdev_name:
-            self.logger.warning("Can't find namespace's associated block device, will try to "
-                                "delete namespace anyway")
-
-        if trash_image and not is_degraded:
-            rbd_pool = find_ret.pool
-            rbd_image_name = find_ret.image
-            rados_namespace_name = find_ret.rados_namespace_name
-        else:
-            rbd_pool = None
-            rbd_image_name = None
-            rados_namespace_name = None
-
-        if (rbd_pool and (not rbd_image_name)) or ((not rbd_pool) and rbd_image_name):
-            self.logger.warning("RBD pool and image name should be both set or unset, "
-                                "will not delete RBD image")
-            rbd_pool = None
-            rbd_image_name = None
-
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
+            # If this is not set the subsystem was not created yet
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{failure_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
+
+            peer_msg = self.get_peer_message(context)
+            i_am_sure_msg = "I am sure, " if request.i_am_sure else ""
+            self.logger.info(f"Received request to delete namespace {request.nsid} from "
+                             f"{request.subsystem_nqn}, {i_am_sure_msg}"
+                             f"context: {context}{peer_msg}")
+
+            find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
+                                                                        request.nsid)
+            if find_ret.empty():
+                errmsg = f"{failure_prefix}: Namespace not found"
+                self.logger.error(errmsg)
+                status = errno.ENODEV if context else 0
+                return pb2.req_status(status=status, error_message=errmsg)
+
+            is_degraded = find_ret.is_degraded()
+            trash_image = find_ret.trash_image
+            bdev_name = find_ret.bdev
+            if trash_image and not request.i_am_sure:
+                errmsg = f"{failure_prefix}: Confirmation for trashing " \
+                         f"RBD image is needed.\nIn order to delete the namespace " \
+                         f"either repeat the command using the \"--i-am-sure\" " \
+                         f"parameter,\nor reset the RBD trash image flag using " \
+                         f"the \"namespace set_rbd_trash_image \" CLI command " \
+                         f"on subsystem {request.subsystem_nqn} " \
+                         f"and NSID {request.nsid}"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
+
+            if not bdev_name:
+                self.logger.warning("Can't find namespace's associated block device, will try to "
+                                    "delete namespace anyway")
+
+            if trash_image and not is_degraded:
+                rbd_pool = find_ret.pool
+                rbd_image_name = find_ret.image
+                rados_namespace_name = find_ret.rados_namespace_name
+            else:
+                rbd_pool = None
+                rbd_image_name = None
+                rados_namespace_name = None
+
+            if (rbd_pool and (not rbd_image_name)) or ((not rbd_pool) and rbd_image_name):
+                self.logger.warning("RBD pool and image name should be both set or unset, "
+                                    "will not delete RBD image")
+                rbd_pool = None
+                rbd_image_name = None
+
             ret = self.remove_namespace(request.subsystem_nqn, request.nsid, context)
             if ret.status != 0:
                 return ret
@@ -5994,12 +6032,6 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        # If this is not set the subsystem was not created yet
-        if request.subsystem_nqn not in self.subsys_serial:
-            errmsg = f"{failure_prefix}: Can't find subsystem"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
-
         if request.host_nqn == "*":
             errmsg = f"{failure_prefix}: Host NQN can't be \"*\""
             self.logger.error(errmsg)
@@ -6027,44 +6059,50 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
-                                                                    request.nsid)
-        if find_ret.empty():
-            errmsg = f"{failure_prefix}: Can't find namespace"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
-
-        if find_ret.auto_visible:
-            errmsg = f"{failure_prefix}: Namespace is visible to all hosts"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
-
-        if find_ret.host_count() >= self.max_hosts_per_namespace:
-            errmsg = f"{failure_prefix}: Maximal host count for namespace " \
-                     f"({self.max_hosts_per_namespace}) has already been reached"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.E2BIG, error_message=errmsg)
-
-        specific_host_allowed = self.host_info.does_host_exist(request.subsystem_nqn,
-                                                               request.host_nqn)
-        host_allowed = specific_host_allowed
-        if not specific_host_allowed:
-            host_allowed = self.host_info.is_any_host_allowed(request.subsystem_nqn)
-
-        if not host_allowed:
-            if request.force:
-                self.logger.info(f"Host {request.host_nqn} is not allowed to access "
-                                 f"subsystem {request.subsystem_nqn} but it will be added "
-                                 f"to namespace {request.nsid} as the \"force\" parameter "
-                                 f"was used")
-            else:
-                errmsg = f"{failure_prefix}: Host is not allowed to access the subsystem, " \
-                         f"use the \"force\" parameter to add the host anyway"
-                self.logger.error(errmsg)
-                return pb2.req_status(status=errno.EACCES, error_message=errmsg)
-
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
+            # If this is not set the subsystem was not created yet
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{failure_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
+
+            find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
+                                                                        request.nsid)
+            if find_ret.empty():
+                errmsg = f"{failure_prefix}: Namespace not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+
+            if find_ret.auto_visible:
+                errmsg = f"{failure_prefix}: Namespace is visible to all hosts"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
+
+            if find_ret.host_count() >= self.max_hosts_per_namespace:
+                errmsg = f"{failure_prefix}: Maximal host count for namespace " \
+                         f"({self.max_hosts_per_namespace}) has already been reached"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.E2BIG, error_message=errmsg)
+
+            specific_host_allowed = self.host_info.does_host_exist(request.subsystem_nqn,
+                                                                   request.host_nqn)
+            host_allowed = specific_host_allowed
+            if not specific_host_allowed:
+                host_allowed = self.host_info.is_any_host_allowed(request.subsystem_nqn)
+
+            if not host_allowed:
+                if request.force:
+                    self.logger.info(f"Host {request.host_nqn} is not allowed to access "
+                                     f"subsystem {request.subsystem_nqn} but it will be added "
+                                     f"to namespace {request.nsid} as the \"force\" parameter "
+                                     f"was used")
+                else:
+                    errmsg = f"{failure_prefix}: Host is not allowed to access the subsystem, " \
+                             f"use the \"force\" parameter to add the host anyway"
+                    self.logger.error(errmsg)
+                    return pb2.req_status(status=errno.EACCES, error_message=errmsg)
+
             ret = self.spdk_rpc_client.nvmf_ns_add_host(
                 nqn=request.subsystem_nqn,
                 nsid=request.nsid,
@@ -6134,12 +6172,6 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        # If this is not set the subsystem was not created yet
-        if request.subsystem_nqn not in self.subsys_serial:
-            errmsg = f"{failure_prefix}: Can't find subsystem"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
-
         if request.host_nqn == "*":
             errmsg = f"{failure_prefix}: Host NQN can't be \"*\""
             self.logger.error(errmsg)
@@ -6167,26 +6199,32 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
-        find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
-                                                                    request.nsid)
-        if find_ret.empty():
-            errmsg = f"{failure_prefix}: Can't find namespace"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
-
-        if find_ret.auto_visible:
-            errmsg = f"{failure_prefix}: Namespace is visible to all hosts"
-            self.logger.error(errmsg)
-            return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
-
-        if not find_ret.is_host_in_namespace(request.host_nqn):
-            errmsg = f"{failure_prefix}: Host is not in namespace's host list"
-            self.logger.error(errmsg)
-            status = errno.ENODEV if context else 0
-            return pb2.req_status(status=status, error_message=errmsg)
-
         omap_lock = self.omap_lock.get_omap_lock_to_use(context)
         with omap_lock:
+            # If this is not set the subsystem was not created yet
+            if request.subsystem_nqn not in self.subsys_serial:
+                errmsg = f"{failure_prefix}: Subsystem not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENOENT, error_message=errmsg)
+
+            find_ret = self.subsystem_nsid_bdev_and_uuid.find_namespace(request.subsystem_nqn,
+                                                                        request.nsid)
+            if find_ret.empty():
+                errmsg = f"{failure_prefix}: Namespace not found"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
+
+            if find_ret.auto_visible:
+                errmsg = f"{failure_prefix}: Namespace is visible to all hosts"
+                self.logger.error(errmsg)
+                return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
+
+            if not find_ret.is_host_in_namespace(request.host_nqn):
+                errmsg = f"{failure_prefix}: Host is not in namespace's host list"
+                self.logger.error(errmsg)
+                status = errno.ENODEV if context else 0
+                return pb2.req_status(status=status, error_message=errmsg)
+
             ret = self.spdk_rpc_client.nvmf_ns_remove_host(
                 nqn=request.subsystem_nqn,
                 nsid=request.nsid,
@@ -6348,6 +6386,10 @@ class GatewayService(pb2_grpc.GatewayServicer):
                      f" contains invalid characters"
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
+
+        omap_lock = self.omap_lock.get_omap_lock_to_use(context)
+        with omap_lock:
+            pass
 
         # If this is not set the subsystem was not created yet
         if request.subsystem_nqn not in self.subsys_serial:
@@ -6837,7 +6879,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
                 else:  # Remove single host access to subsystem
                     if not self.host_info.does_host_exist(request.subsystem_nqn,
                                                           request.host_nqn):
-                        errmsg = f"{host_failure_prefix}: No such host"
+                        errmsg = f"{host_failure_prefix}: Host not found"
                         self.logger.error(errmsg)
                         status = errno.ENOENT if context else 0
                         return pb2.req_status(status=status, error_message=errmsg)
@@ -7148,7 +7190,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
         host_already_exist = self.matching_host_exists(context, request.subsystem_nqn,
                                                        request.host_nqn)
         if not host_already_exist and context:
-            errmsg = f"{failure_prefix}: Can't find host on subsystem"
+            errmsg = f"{failure_prefix}: Host not found"
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.ENODEV, error_message=errmsg)
 
@@ -7367,7 +7409,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
                          f"on {subsysmsg}"
 
         if request.subsystem_nqn and (request.subsystem_nqn not in self.subsys_serial):
-            errmsg = f"{failure_prefix}: No such subsystem"
+            errmsg = f"{failure_prefix}: Subsystem not found"
             self.logger.error(errmsg)
             return pb2.connection_extended_io_statistics(status=errno.ENOENT, error_message=errmsg)
 
@@ -7512,6 +7554,9 @@ class GatewayService(pb2_grpc.GatewayServicer):
     def get_connection_io_statistics_safe(self, request, context):
         """Get connection's IO statistics."""
 
+        omap_lock = self.omap_lock.get_omap_lock_to_use(context)
+        with omap_lock:
+            pass
         stats = self.get_connection_io_statistics_common(request, context, False)
         if stats.status != 0:
             return pb2.connection_io_statistics(status=stats.status,
@@ -7679,6 +7724,9 @@ class GatewayService(pb2_grpc.GatewayServicer):
                                                           request.clear_alerts,
                                                           not context)
 
+        omap_lock = self.omap_lock.get_omap_lock_to_use(context)
+        with omap_lock:
+            pass
         subsystems = list(self.subsys_serial.keys())
         connections = []
         for subsys in subsystems:
@@ -7978,6 +8026,10 @@ class GatewayService(pb2_grpc.GatewayServicer):
                      f"listener for a discovery subsystem"
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
+
+        omap_lock = self.omap_lock.get_omap_lock_to_use(context)
+        with omap_lock:
+            pass
 
         # If this is not set the subsystem was not created yet
         if request.nqn not in self.subsys_serial:
@@ -8341,6 +8393,9 @@ class GatewayService(pb2_grpc.GatewayServicer):
             self.logger.error(errmsg)
             return pb2.req_status(status=errno.EINVAL, error_message=errmsg)
 
+        omap_lock = self.omap_lock.get_omap_lock_to_use(context)
+        with omap_lock:
+            pass
         if request.nqn not in self.subsys_serial:
             errmsg = f"{delete_listener_error_prefix}: Subsystem {request.nqn} not found"
             self.logger.error(errmsg)
@@ -8543,20 +8598,25 @@ class GatewayService(pb2_grpc.GatewayServicer):
                 if lookfor in self.subsystem_listeners[subsystem_nqn]:
                     active = True
                 else:
-                    self.logger.warning(f"Can't find listener "
-                                        f"{listener} in local list")
+                    self.logger.warning(f"Listener "
+                                        f"{listener} not found in local list")
         return active
 
-    def list_listeners(self, request, context):
+    def list_listeners_safe(self, request, context):
         """List listeners."""
 
+        assert self.rpc_lock.locked(), "RPC is unlocked when calling list_listeners_safe()"
         peer_msg = self.get_peer_message(context)
         self.logger.info(f"Received request to list listeners for {request.subsystem}, "
                          f"context: {context}{peer_msg}")
 
+        omap_lock = self.omap_lock.get_omap_lock_to_use(context)
+        with omap_lock:
+            pass
+
         # If this is not set the subsystem was not created yet
         if request.subsystem not in self.subsys_serial:
-            errmsg = f"Failure listing listeners: No such subsystem \"{request.subsystem}\""
+            errmsg = f"Failure listing listeners: Subsystem \"{request.subsystem}\" not found"
             self.logger.error(errmsg)
             return pb2.listeners_info(status=errno.ENOENT, error_message=errmsg, listeners=[])
 
@@ -8648,6 +8708,10 @@ class GatewayService(pb2_grpc.GatewayServicer):
 
         return pb2.listeners_info(status=0, error_message="", listeners=listeners)
 
+    def list_listeners(self, request, context):
+        """List listeners."""
+        return self.execute_grpc_function(self.list_listeners_safe, request, context)
+
     def show_gateway_listeners_info_safe(self, request, context):
         """Show gateway's listeners info."""
 
@@ -8702,7 +8766,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
                                 is_active = active
                                 break
                 if not found:
-                    self.logger.warning(f"Can't find listener {lstnr} in local list")
+                    self.logger.warning(f"Listener {lstnr} not found in local list")
                 lstnr_part = pb2.listener_info(host_name=self.host_name,
                                                trtype=lstnr["address"]["trtype"].upper(),
                                                adrfam=lstnr["address"]["adrfam"].lower(),
@@ -9439,6 +9503,7 @@ class GatewayService(pb2_grpc.GatewayServicer):
     def trigger_update(self):
         """Write a dummy value to OMAP to trigger an update"""
 
+        assert self.rpc_lock.locked(), "RPC is unlocked when calling trigger_update()"
         self.logger.info("Received request to trigger an update")
 
         omap_lock = self.omap_lock.get_omap_lock_to_use("context")

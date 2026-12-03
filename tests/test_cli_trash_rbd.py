@@ -241,7 +241,7 @@ def test_change_rbd_image_trash(caplog, two_gateways):
     cli(["namespace", "set_rbd_trash_image", "--subsystem", subsystem,
          "--nsid", "2", "--rbd-trash-image-on-delete", "no"])
     assert f"Failure setting RBD trash image flag for namespace 2 in {subsystem}: " \
-           f"Can't find namespace" in caplog.text
+           f"Namespace not found" in caplog.text
     caplog.clear()
     cli(["namespace", "set_rbd_trash_image", "--subsystem", subsystem,
          "--nsid", "1", "--rbd-trash-image-on-delete", "no"])

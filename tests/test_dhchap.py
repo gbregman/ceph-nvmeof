@@ -649,7 +649,7 @@ def test_change_key_host_not_exist(caplog, gateway):
     cli(["host", "change_key", "--subsystem", subsystem, "--host-nqn", hostnqn13,
          "--dhchap-key", hostdhchap1])
     assert f"Failure changing DH-HMAC-CHAP key for host {hostnqn13} on " \
-           f"subsystem {subsystem}: Can't find host on subsystem" in caplog.text
+           f"subsystem {subsystem}: Host not found" in caplog.text
 
 
 def test_change_key_host_on_discovery(caplog, gateway):

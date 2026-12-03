@@ -740,8 +740,8 @@ class TestAutoListener:
         assert ret.status != 0
         assert len(ret.added) == 0
         assert len(ret.removed) == 0
-        assert "Failure refreshing network for subsystem nqn.invalid: subsystem nqn.invalid" \
-               " not found" in ret.error_message
+        assert "Failure refreshing network for subsystem nqn.invalid: Subsystem " \
+               "not found" in ret.error_message
 
     def test_refresh_network_netmasks_not_configured(self, caplog, gateway):
         _, stub = gateway

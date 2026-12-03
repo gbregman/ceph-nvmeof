@@ -638,7 +638,7 @@ def test_add_kmip_server_endpoint_invalid_subsystem(caplog, two_gateways):
          "--address", "junk", "-p", "1234"])
     assert f"Failure adding an endpoint, with address junk:1234, to " \
            f"KMIP server \"{kmip_server_name2}\" on subsystem {subsystem2}: " \
-           f"Can't find subsystem {subsystem2}" in caplog.text
+           f"Subsystem not found" in caplog.text
 
 
 def test_add_kmip_server_endpoint_no_name(caplog, two_gateways):
