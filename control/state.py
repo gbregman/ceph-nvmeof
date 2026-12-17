@@ -33,6 +33,7 @@ class GatewayState(ABC):
 
     OMAP_KEY_DELIMITER = "_"
     NAMESPACE_PREFIX = "namespace" + OMAP_KEY_DELIMITER
+    KV_NAMESPACE_PREFIX = "kv-namespace" + OMAP_KEY_DELIMITER
     SUBSYSTEM_PREFIX = "subsystem" + OMAP_KEY_DELIMITER
     SUBSYSTEM_NETWORK_MASK = "network-mask-subsystem" + OMAP_KEY_DELIMITER
     SUBSYSTEM_NETWORK_ADD_PREFIX = "net-add-subsystem" + OMAP_KEY_DELIMITER
@@ -65,6 +66,12 @@ class GatewayState(ABC):
 
     def build_namespace_key(subsystem_nqn: str, nsid) -> str:
         key = GatewayState.NAMESPACE_PREFIX + subsystem_nqn + GatewayState.OMAP_KEY_DELIMITER
+        if nsid is not None:
+            key += str(nsid)
+        return key
+
+    def build_kv_namespace_key(subsystem_nqn: str, nsid) -> str:
+        key = GatewayState.KV_NAMESPACE_PREFIX + subsystem_nqn + GatewayState.OMAP_KEY_DELIMITER
         if nsid is not None:
             key += str(nsid)
         return key
@@ -266,6 +273,22 @@ class GatewayState(ABC):
             elif key == GatewayState.build_namespace_refresh_size_key(subsystem_nqn, nsid):
                 self._remove_key(key)
 
+    def add_kv_namespace(self, subsystem_nqn: str, nsid: str, val: str):
+        """Adds a KV namespace to the state data store."""
+        key = GatewayState.build_kv_namespace_key(subsystem_nqn, nsid)
+        self._add_key(key, val)
+
+    def remove_kv_namespace(self, subsystem_nqn: str, nsid: str):
+        """Removes a KV namespace from the state data store."""
+        key = GatewayState.build_kv_namespace_key(subsystem_nqn, nsid)
+        self._remove_key(key)
+
+        # Delete all keys related to the namespace
+        state = self.get_state()
+        for key in list(state.keys()):
+            if key.startswith(GatewayState.build_namespace_host_key(subsystem_nqn, nsid, "")):
+                self._remove_key(key)
+
     def add_namespace_qos(self, subsystem_nqn: str, nsid: str, val: str):
         """Adds namespace's QOS settings to the state data store."""
         key = GatewayState.build_namespace_qos_key(subsystem_nqn, nsid)
@@ -312,6 +335,8 @@ class GatewayState(ABC):
         for key in list(state.keys()):
             # Separate if to several statements to keep flake8 happy
             if key.startswith(GatewayState.build_namespace_key(subsystem_nqn, None)):
+                self._remove_key(key)
+            elif key.startswith(GatewayState.build_kv_namespace_key(subsystem_nqn, None)):
                 self._remove_key(key)
             elif key.startswith(GatewayState.build_namespace_qos_key(subsystem_nqn, None)):
                 self._remove_key(key)
@@ -1365,6 +1390,16 @@ class GatewayStateHandler:
         self.omap.remove_namespace(subsystem_nqn, nsid)
         self.local.remove_namespace(subsystem_nqn, nsid)
 
+    def add_kv_namespace(self, subsystem_nqn: str, nsid: str, val: str):
+        """Adds a KV namespace to the state data store."""
+        self.omap.add_kv_namespace(subsystem_nqn, nsid, val)
+        self.local.add_kv_namespace(subsystem_nqn, nsid, val)
+
+    def remove_kv_namespace(self, subsystem_nqn: str, nsid: str):
+        """Removes a KV namespace from the state data store."""
+        self.omap.remove_kv_namespace(subsystem_nqn, nsid)
+        self.local.remove_kv_namespace(subsystem_nqn, nsid)
+
     def add_namespace_qos(self, subsystem_nqn: str, nsid: str, val: str):
         """Adds namespace's QOS settings to the state data store."""
         self.omap.add_namespace_qos(subsystem_nqn, nsid, val)
@@ -1531,6 +1566,31 @@ class GatewayStateHandler:
 
         return req
 
+    def _parse_kv_namespace_req(self, val):
+        req = None
+        try:
+            req = json_format.Parse(val,
+                                    pb2.namespace_add_kv_req(),
+                                    ignore_unknown_fields=True)
+        except json_format.ParseError:
+            self.logger.exception(f"Got exception parsing {val}")
+
+        if req is None:
+            return req
+
+        # Because of Json formatting of empty fields we might get a difference here,
+        # so just use the same values for empty
+        req.pool_name = GatewayStateHandler._normalize_json_string(req.pool_name)
+        req.rados_namespace_name = GatewayStateHandler._normalize_json_string(
+            req.rados_namespace_name)
+        req.subsystem_nqn = GatewayStateHandler._normalize_json_string(req.subsystem_nqn)
+        req.uuid = GatewayStateHandler._normalize_json_string(req.uuid)
+        req.location = GatewayStateHandler._normalize_json_string(req.location)
+        req.nsid = GatewayStateHandler._normalize_json_int(req.nsid)
+        req.anagrpid = GatewayStateHandler._normalize_json_int(req.anagrpid)
+
+        return req
+
     def namespace_need_to_be_re_added(self, old_req, new_req) -> bool:
         # Ignore the changes we can deal with directly and see if there
         # are more changes
@@ -1541,6 +1601,15 @@ class GatewayStateHandler:
         old.trash_image = new_req.trash_image
         old.location = new_req.location
         old.disable_auto_resize = new_req.disable_auto_resize
+        return old != new_req
+
+    def kv_namespace_need_to_be_re_added(self, old_req, new_req) -> bool:
+        # Ignore the changes we can deal with directly and see if there
+        # are more changes
+
+        old = copy.copy(old_req)
+        old.anagrpid = new_req.anagrpid
+        old.location = new_req.location
         return old != new_req
 
     def namespace_lb_group_id_changed(self, old_req, new_req):
@@ -1554,6 +1623,9 @@ class GatewayStateHandler:
 
         return new_req.anagrpid
 
+    def kv_namespace_lb_group_id_changed(self, old_req, new_req):
+        return self.namespace_lb_group_id_changed(old_req, new_req)
+
     def namespace_visibility_changed(self, old_req, new_req):
         # If the visibility field has changed we can use change_visibility
         # request instead of re-adding the namespace
@@ -1565,6 +1637,9 @@ class GatewayStateHandler:
 
         return not new_req.no_auto_visible
 
+    def kv_namespace_visibility_changed(self, old_req, new_req):
+        return self.namespace_visibility_changed(old_req, new_req)
+
     def namespace_location_changed(self, old_req, new_req):
         # If the location field has changed we can use change_location
         # request instead of re-adding the namespace
@@ -1575,6 +1650,9 @@ class GatewayStateHandler:
             return (False, None)
 
         return (True, new_req.location)
+
+    def kv_namespace_location_changed(self, old_req, new_req):
+        return self.namespace_location_changed(old_req, new_req)
 
     def namespace_trash_image_changed(self, old_req, new_req):
         # If the RBD trash image flag has changed we can use set_rbd_trash_image
@@ -1803,6 +1881,9 @@ class GatewayStateHandler:
     def break_namespace_key(self, ns_key: str):
         return self.break_namespace_attribute_key(GatewayState.NAMESPACE_PREFIX, ns_key)
 
+    def break_kv_namespace_key(self, ns_key: str):
+        return self.break_namespace_attribute_key(GatewayState.KV_NAMESPACE_PREFIX, ns_key)
+
     def break_namespace_refresh_size_key(self, ns_key: str):
         return self.break_namespace_attribute_key(GatewayState.NAMESPACE_REFRESH_SIZE_PREFIX,
                                                   ns_key)
@@ -1870,6 +1951,7 @@ class GatewayStateHandler:
                 GatewayState.CONNECTED_HOST_PREFIX,
                 GatewayState.KMIP_SERVER_ENDPOINT_PREFIX,
                 GatewayState.NAMESPACE_PREFIX,
+                GatewayState.KV_NAMESPACE_PREFIX,
                 GatewayState.NAMESPACE_QOS_PREFIX,
                 GatewayState.NAMESPACE_VISIBILITY_OFF_PREFIX,
                 GatewayState.NAMESPACE_HOST_PREFIX,
@@ -1937,6 +2019,9 @@ class GatewayStateHandler:
                 ns_location_changed = []
                 ns_trash_image_changed = []
                 ns_auto_resize_changed = []
+                kv_ns_lb_group_changed = []
+                kv_ns_visibility_changed = []
+                kv_ns_location_changed = []
                 only_host_key_changed = []
                 only_subsystem_key_changed = []
                 only_subsystem_network_changed = []
@@ -1993,6 +2078,41 @@ class GatewayStateHandler:
                                               f"flag has changed. "
                                               f"The new flag is {new_disable_auto_resize}")
                             ns_auto_resize_changed.append((key, new_disable_auto_resize))
+                    elif key.startswith(GatewayState.KV_NAMESPACE_PREFIX):
+                        old_req = self._parse_kv_namespace_req(local_state_dict[key])
+                        if old_req is None:
+                            continue
+                        new_req = self._parse_kv_namespace_req(omap_state_dict[key])
+                        if new_req is None:
+                            continue
+                        if old_req == new_req:
+                            changed.pop(key, None)
+                            if GatewayState.KV_NAMESPACE_PREFIX in grouped_changed:
+                                if key in grouped_changed[GatewayState.KV_NAMESPACE_PREFIX]:
+                                    grouped_changed[GatewayState.KV_NAMESPACE_PREFIX].pop(key, None)
+                            continue
+                        if self.kv_namespace_need_to_be_re_added(old_req, new_req):
+                            # a KV namespace field we don't know to handle has changed
+                            # need to delete and re-add the namespace
+                            continue
+                        new_lb_grp_id = self.kv_namespace_lb_group_id_changed(old_req, new_req)
+                        if new_lb_grp_id is not None:
+                            self.logger.debug(f"Found {key} where the load balancing group id "
+                                              f"has changed. The new group id is {new_lb_grp_id}")
+                            kv_ns_lb_group_changed.append((key, new_lb_grp_id))
+
+                        new_visibility = self.kv_namespace_visibility_changed(old_req, new_req)
+                        if new_visibility is not None:
+                            self.logger.debug(f"Found {key} where the visibility has changed. "
+                                              f"The new visibility is {new_visibility}")
+                            kv_ns_visibility_changed.append((key, new_visibility))
+
+                        (should_process, new_location) = self.kv_namespace_location_changed(old_req,
+                                                                                            new_req)
+                        if should_process:
+                            self.logger.debug(f"Found {key} where the location has changed. "
+                                              f"The new location is {new_location}")
+                            kv_ns_location_changed.append((key, new_location))
                     elif key.startswith(GatewayState.HOST_PREFIX):
                         (should_process,
                          new_dhchap_key,
@@ -2066,6 +2186,30 @@ class GatewayStateHandler:
                             self.logger.exception("Exception formatting change namespace "
                                                   "load balancing group request")
 
+                for ns_key, new_lb_grp in kv_ns_lb_group_changed:
+                    ns_nqn = None
+                    ns_nsid = None
+                    try:
+                        changed.pop(ns_key, None)
+                    except Exception:
+                        self.logger.exception(f"Exception removing {ns_key} from {changed}")
+                    (ns_nqn, ns_nsid) = self.break_kv_namespace_key(ns_key)
+                    if ns_nqn and ns_nsid:
+                        try:
+                            lbgroup_key = GatewayState.build_namespace_lbgroup_key(ns_nqn, ns_nsid)
+                            req = pb2.namespace_change_load_balancing_group_req(
+                                subsystem_nqn=ns_nqn,
+                                nsid=ns_nsid,
+                                anagrpid=new_lb_grp)
+                            json_req = json_format.MessageToJson(
+                                req,
+                                preserving_proto_field_name=True,
+                                including_default_value_fields=True)
+                            added[lbgroup_key] = json_req
+                        except Exception:
+                            self.logger.exception("Exception formatting change KV namespace "
+                                                  "load balancing group request")
+
                 for ns_key, new_visibility in ns_visibility_changed:
                     ns_nqn = None
                     ns_nsid = None
@@ -2094,6 +2238,34 @@ class GatewayStateHandler:
                             self.logger.exception("Exception formatting change namespace "
                                                   "visibility request")
 
+                for ns_key, new_visibility in kv_ns_visibility_changed:
+                    ns_nqn = None
+                    ns_nsid = None
+                    try:
+                        changed.pop(ns_key, None)
+                    except Exception:
+                        self.logger.exception(f"Exception removing {ns_key} from {changed}")
+                    (ns_nqn, ns_nsid) = self.break_kv_namespace_key(ns_key)
+                    if ns_nqn and ns_nsid:
+                        try:
+                            visibility_key = GatewayState.build_namespace_visibility_key(
+                                new_visibility,
+                                ns_nqn,
+                                ns_nsid)
+                            req = pb2.namespace_change_visibility_req(
+                                subsystem_nqn=ns_nqn,
+                                nsid=ns_nsid,
+                                auto_visible=new_visibility,
+                                force=True)
+                            json_req = json_format.MessageToJson(
+                                req,
+                                preserving_proto_field_name=True,
+                                including_default_value_fields=True)
+                            added[visibility_key] = json_req
+                        except Exception:
+                            self.logger.exception("Exception formatting change namespace "
+                                                  "visibility request")
+
                 for ns_key, new_location in ns_location_changed:
                     ns_nqn = None
                     ns_nsid = None
@@ -2102,6 +2274,31 @@ class GatewayStateHandler:
                     except Exception:
                         self.logger.exception(f"Exception removing {ns_key} from {changed}")
                     (ns_nqn, ns_nsid) = self.break_namespace_key(ns_key)
+                    if ns_nqn and ns_nsid:
+                        try:
+                            location_key = GatewayState.build_namespace_location_key(ns_nqn,
+                                                                                     ns_nsid)
+                            req = pb2.namespace_change_location_req(
+                                subsystem_nqn=ns_nqn,
+                                nsid=ns_nsid,
+                                location=new_location)
+                            json_req = json_format.MessageToJson(
+                                req,
+                                preserving_proto_field_name=True,
+                                including_default_value_fields=True)
+                            added[location_key] = json_req
+                        except Exception:
+                            self.logger.exception("Exception formatting change namespace "
+                                                  "location request")
+
+                for ns_key, new_location in kv_ns_location_changed:
+                    ns_nqn = None
+                    ns_nsid = None
+                    try:
+                        changed.pop(ns_key, None)
+                    except Exception:
+                        self.logger.exception(f"Exception removing {ns_key} from {changed}")
+                    (ns_nqn, ns_nsid) = self.break_kv_namespace_key(ns_key)
                     if ns_nqn and ns_nsid:
                         try:
                             location_key = GatewayState.build_namespace_location_key(ns_nqn,
@@ -2299,10 +2496,12 @@ class GatewayStateHandler:
                    len(only_subsystem_key_changed) > 0 or len(ns_visibility_changed) > 0 or \
                    len(ns_location_changed) > 0 or len(ns_trash_image_changed) > 0 or \
                    len(ns_auto_resize_changed) > 0 or len(auto_listener_add) > 0 or \
+                   len(kv_ns_lb_group_changed) > 0 or len(kv_ns_location_changed) > 0 or \
                    len(only_subsystem_network_changed) > 0 or \
                    len(only_subsystem_use_group_config_network_mask_changed) > 0:
                     grouped_changed = self._group_by_prefix(changed, prefix_list)
 
+                    # The visibility prefixes are already in the list, no need to add them
                     if len(only_subsystem_key_changed) > 0:
                         prefix_list += [GatewayState.SUBSYSTEM_KEY_PREFIX]
                     if len(only_subsystem_use_group_config_network_mask_changed) > 0:
@@ -2310,7 +2509,11 @@ class GatewayStateHandler:
                             GatewayState.SUBSYSTEM_USE_GROUP_CONFIG_NETWORK_MASKS_PREFIX]
                     if len(ns_lb_group_changed) > 0:
                         prefix_list += [GatewayState.NAMESPACE_LB_GROUP_PREFIX]
+                    if len(kv_ns_lb_group_changed) > 0:
+                        prefix_list += [GatewayState.NAMESPACE_LB_GROUP_PREFIX]
                     if len(ns_location_changed) > 0:
+                        prefix_list += [GatewayState.NAMESPACE_LOCATION_PREFIX]
+                    if len(kv_ns_location_changed) > 0:
                         prefix_list += [GatewayState.NAMESPACE_LOCATION_PREFIX]
                     if len(ns_trash_image_changed) > 0:
                         prefix_list += [GatewayState.NAMESPACE_TRASH_IMAGE_PREFIX]
