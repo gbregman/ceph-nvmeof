@@ -30,6 +30,55 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type NamespaceType int32
+
+const (
+	NamespaceType_ALL    NamespaceType = 0
+	NamespaceType_NON_KV NamespaceType = 1
+	NamespaceType_KV     NamespaceType = 2
+)
+
+// Enum value maps for NamespaceType.
+var (
+	NamespaceType_name = map[int32]string{
+		0: "ALL",
+		1: "NON_KV",
+		2: "KV",
+	}
+	NamespaceType_value = map[string]int32{
+		"ALL":    0,
+		"NON_KV": 1,
+		"KV":     2,
+	}
+)
+
+func (x NamespaceType) Enum() *NamespaceType {
+	p := new(NamespaceType)
+	*p = x
+	return p
+}
+
+func (x NamespaceType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (NamespaceType) Descriptor() protoreflect.EnumDescriptor {
+	return file_gateway_proto_enumTypes[0].Descriptor()
+}
+
+func (NamespaceType) Type() protoreflect.EnumType {
+	return &file_gateway_proto_enumTypes[0]
+}
+
+func (x NamespaceType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use NamespaceType.Descriptor instead.
+func (NamespaceType) EnumDescriptor() ([]byte, []int) {
+	return file_gateway_proto_rawDescGZIP(), []int{0}
+}
+
 type AddressFamily int32
 
 const (
@@ -60,11 +109,11 @@ func (x AddressFamily) String() string {
 }
 
 func (AddressFamily) Descriptor() protoreflect.EnumDescriptor {
-	return file_gateway_proto_enumTypes[0].Descriptor()
+	return file_gateway_proto_enumTypes[1].Descriptor()
 }
 
 func (AddressFamily) Type() protoreflect.EnumType {
-	return &file_gateway_proto_enumTypes[0]
+	return &file_gateway_proto_enumTypes[1]
 }
 
 func (x AddressFamily) Number() protoreflect.EnumNumber {
@@ -73,7 +122,7 @@ func (x AddressFamily) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use AddressFamily.Descriptor instead.
 func (AddressFamily) EnumDescriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{0}
+	return file_gateway_proto_rawDescGZIP(), []int{1}
 }
 
 type LogLevel int32
@@ -115,11 +164,11 @@ func (x LogLevel) String() string {
 }
 
 func (LogLevel) Descriptor() protoreflect.EnumDescriptor {
-	return file_gateway_proto_enumTypes[1].Descriptor()
+	return file_gateway_proto_enumTypes[2].Descriptor()
 }
 
 func (LogLevel) Type() protoreflect.EnumType {
-	return &file_gateway_proto_enumTypes[1]
+	return &file_gateway_proto_enumTypes[2]
 }
 
 func (x LogLevel) Number() protoreflect.EnumNumber {
@@ -128,7 +177,7 @@ func (x LogLevel) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LogLevel.Descriptor instead.
 func (LogLevel) EnumDescriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{1}
+	return file_gateway_proto_rawDescGZIP(), []int{2}
 }
 
 type GwLogLevel int32
@@ -173,11 +222,11 @@ func (x GwLogLevel) String() string {
 }
 
 func (GwLogLevel) Descriptor() protoreflect.EnumDescriptor {
-	return file_gateway_proto_enumTypes[2].Descriptor()
+	return file_gateway_proto_enumTypes[3].Descriptor()
 }
 
 func (GwLogLevel) Type() protoreflect.EnumType {
-	return &file_gateway_proto_enumTypes[2]
+	return &file_gateway_proto_enumTypes[3]
 }
 
 func (x GwLogLevel) Number() protoreflect.EnumNumber {
@@ -186,7 +235,7 @@ func (x GwLogLevel) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use GwLogLevel.Descriptor instead.
 func (GwLogLevel) EnumDescriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{2}
+	return file_gateway_proto_rawDescGZIP(), []int{3}
 }
 
 type EncryptionFormat int32
@@ -222,11 +271,11 @@ func (x EncryptionFormat) String() string {
 }
 
 func (EncryptionFormat) Descriptor() protoreflect.EnumDescriptor {
-	return file_gateway_proto_enumTypes[3].Descriptor()
+	return file_gateway_proto_enumTypes[4].Descriptor()
 }
 
 func (EncryptionFormat) Type() protoreflect.EnumType {
-	return &file_gateway_proto_enumTypes[3]
+	return &file_gateway_proto_enumTypes[4]
 }
 
 func (x EncryptionFormat) Number() protoreflect.EnumNumber {
@@ -235,7 +284,7 @@ func (x EncryptionFormat) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EncryptionFormat.Descriptor instead.
 func (EncryptionFormat) EnumDescriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{3}
+	return file_gateway_proto_rawDescGZIP(), []int{4}
 }
 
 type EncryptionAlgorithm int32
@@ -271,11 +320,11 @@ func (x EncryptionAlgorithm) String() string {
 }
 
 func (EncryptionAlgorithm) Descriptor() protoreflect.EnumDescriptor {
-	return file_gateway_proto_enumTypes[4].Descriptor()
+	return file_gateway_proto_enumTypes[5].Descriptor()
 }
 
 func (EncryptionAlgorithm) Type() protoreflect.EnumType {
-	return &file_gateway_proto_enumTypes[4]
+	return &file_gateway_proto_enumTypes[5]
 }
 
 func (x EncryptionAlgorithm) Number() protoreflect.EnumNumber {
@@ -284,7 +333,7 @@ func (x EncryptionAlgorithm) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EncryptionAlgorithm.Descriptor instead.
 func (EncryptionAlgorithm) EnumDescriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{4}
+	return file_gateway_proto_rawDescGZIP(), []int{5}
 }
 
 type DHCHAPControllerKeyOrigin int32
@@ -320,11 +369,11 @@ func (x DHCHAPControllerKeyOrigin) String() string {
 }
 
 func (DHCHAPControllerKeyOrigin) Descriptor() protoreflect.EnumDescriptor {
-	return file_gateway_proto_enumTypes[5].Descriptor()
+	return file_gateway_proto_enumTypes[6].Descriptor()
 }
 
 func (DHCHAPControllerKeyOrigin) Type() protoreflect.EnumType {
-	return &file_gateway_proto_enumTypes[5]
+	return &file_gateway_proto_enumTypes[6]
 }
 
 func (x DHCHAPControllerKeyOrigin) Number() protoreflect.EnumNumber {
@@ -333,7 +382,7 @@ func (x DHCHAPControllerKeyOrigin) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DHCHAPControllerKeyOrigin.Descriptor instead.
 func (DHCHAPControllerKeyOrigin) EnumDescriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{5}
+	return file_gateway_proto_rawDescGZIP(), []int{6}
 }
 
 // From https://nvmexpress.org/wp-content/uploads/NVM-Express-1_4-2019.06.10-Ratified.pdf page 138
@@ -382,11 +431,11 @@ func (x AnaState) String() string {
 }
 
 func (AnaState) Descriptor() protoreflect.EnumDescriptor {
-	return file_gateway_proto_enumTypes[6].Descriptor()
+	return file_gateway_proto_enumTypes[7].Descriptor()
 }
 
 func (AnaState) Type() protoreflect.EnumType {
-	return &file_gateway_proto_enumTypes[6]
+	return &file_gateway_proto_enumTypes[7]
 }
 
 func (x AnaState) Number() protoreflect.EnumNumber {
@@ -395,7 +444,7 @@ func (x AnaState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use AnaState.Descriptor instead.
 func (AnaState) EnumDescriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{6}
+	return file_gateway_proto_rawDescGZIP(), []int{7}
 }
 
 type NamespaceAddReq struct {
@@ -586,6 +635,114 @@ func (x *NamespaceAddReq) GetEncryptionAlgorithm() EncryptionAlgorithm {
 	return EncryptionAlgorithm_no_algorithm
 }
 
+type NamespaceAddKvReq struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	PoolName           string                 `protobuf:"bytes,1,opt,name=pool_name,json=poolName,proto3" json:"pool_name,omitempty"`
+	SubsystemNqn       string                 `protobuf:"bytes,3,opt,name=subsystem_nqn,json=subsystemNqn,proto3" json:"subsystem_nqn,omitempty"`
+	Nsid               *uint32                `protobuf:"varint,4,opt,name=nsid,proto3,oneof" json:"nsid,omitempty"`
+	Uuid               *string                `protobuf:"bytes,5,opt,name=uuid,proto3,oneof" json:"uuid,omitempty"`
+	Anagrpid           *int32                 `protobuf:"varint,6,opt,name=anagrpid,proto3,oneof" json:"anagrpid,omitempty"`
+	NoAutoVisible      *bool                  `protobuf:"varint,7,opt,name=no_auto_visible,json=noAutoVisible,proto3,oneof" json:"no_auto_visible,omitempty"`
+	Location           *string                `protobuf:"bytes,8,opt,name=location,proto3,oneof" json:"location,omitempty"`
+	RadosNamespaceName *string                `protobuf:"bytes,9,opt,name=rados_namespace_name,json=radosNamespaceName,proto3,oneof" json:"rados_namespace_name,omitempty"`
+	MaxValueLen        *uint32                `protobuf:"varint,10,opt,name=max_value_len,json=maxValueLen,proto3,oneof" json:"max_value_len,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *NamespaceAddKvReq) Reset() {
+	*x = NamespaceAddKvReq{}
+	mi := &file_gateway_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NamespaceAddKvReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NamespaceAddKvReq) ProtoMessage() {}
+
+func (x *NamespaceAddKvReq) ProtoReflect() protoreflect.Message {
+	mi := &file_gateway_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NamespaceAddKvReq.ProtoReflect.Descriptor instead.
+func (*NamespaceAddKvReq) Descriptor() ([]byte, []int) {
+	return file_gateway_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *NamespaceAddKvReq) GetPoolName() string {
+	if x != nil {
+		return x.PoolName
+	}
+	return ""
+}
+
+func (x *NamespaceAddKvReq) GetSubsystemNqn() string {
+	if x != nil {
+		return x.SubsystemNqn
+	}
+	return ""
+}
+
+func (x *NamespaceAddKvReq) GetNsid() uint32 {
+	if x != nil && x.Nsid != nil {
+		return *x.Nsid
+	}
+	return 0
+}
+
+func (x *NamespaceAddKvReq) GetUuid() string {
+	if x != nil && x.Uuid != nil {
+		return *x.Uuid
+	}
+	return ""
+}
+
+func (x *NamespaceAddKvReq) GetAnagrpid() int32 {
+	if x != nil && x.Anagrpid != nil {
+		return *x.Anagrpid
+	}
+	return 0
+}
+
+func (x *NamespaceAddKvReq) GetNoAutoVisible() bool {
+	if x != nil && x.NoAutoVisible != nil {
+		return *x.NoAutoVisible
+	}
+	return false
+}
+
+func (x *NamespaceAddKvReq) GetLocation() string {
+	if x != nil && x.Location != nil {
+		return *x.Location
+	}
+	return ""
+}
+
+func (x *NamespaceAddKvReq) GetRadosNamespaceName() string {
+	if x != nil && x.RadosNamespaceName != nil {
+		return *x.RadosNamespaceName
+	}
+	return ""
+}
+
+func (x *NamespaceAddKvReq) GetMaxValueLen() uint32 {
+	if x != nil && x.MaxValueLen != nil {
+		return *x.MaxValueLen
+	}
+	return 0
+}
+
 type NamespaceResizeReq struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SubsystemNqn  string                 `protobuf:"bytes,1,opt,name=subsystem_nqn,json=subsystemNqn,proto3" json:"subsystem_nqn,omitempty"`
@@ -598,7 +755,7 @@ type NamespaceResizeReq struct {
 
 func (x *NamespaceResizeReq) Reset() {
 	*x = NamespaceResizeReq{}
-	mi := &file_gateway_proto_msgTypes[1]
+	mi := &file_gateway_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -610,7 +767,7 @@ func (x *NamespaceResizeReq) String() string {
 func (*NamespaceResizeReq) ProtoMessage() {}
 
 func (x *NamespaceResizeReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[1]
+	mi := &file_gateway_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -623,7 +780,7 @@ func (x *NamespaceResizeReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespaceResizeReq.ProtoReflect.Descriptor instead.
 func (*NamespaceResizeReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{1}
+	return file_gateway_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *NamespaceResizeReq) GetSubsystemNqn() string {
@@ -665,7 +822,7 @@ type NamespaceGetIoStatsReq struct {
 
 func (x *NamespaceGetIoStatsReq) Reset() {
 	*x = NamespaceGetIoStatsReq{}
-	mi := &file_gateway_proto_msgTypes[2]
+	mi := &file_gateway_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -677,7 +834,7 @@ func (x *NamespaceGetIoStatsReq) String() string {
 func (*NamespaceGetIoStatsReq) ProtoMessage() {}
 
 func (x *NamespaceGetIoStatsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[2]
+	mi := &file_gateway_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -690,7 +847,7 @@ func (x *NamespaceGetIoStatsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespaceGetIoStatsReq.ProtoReflect.Descriptor instead.
 func (*NamespaceGetIoStatsReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{2}
+	return file_gateway_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *NamespaceGetIoStatsReq) GetSubsystemNqn() string {
@@ -724,7 +881,7 @@ type ListNamespacesIoStatsReq struct {
 
 func (x *ListNamespacesIoStatsReq) Reset() {
 	*x = ListNamespacesIoStatsReq{}
-	mi := &file_gateway_proto_msgTypes[3]
+	mi := &file_gateway_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -736,7 +893,7 @@ func (x *ListNamespacesIoStatsReq) String() string {
 func (*ListNamespacesIoStatsReq) ProtoMessage() {}
 
 func (x *ListNamespacesIoStatsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[3]
+	mi := &file_gateway_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -749,7 +906,7 @@ func (x *ListNamespacesIoStatsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListNamespacesIoStatsReq.ProtoReflect.Descriptor instead.
 func (*ListNamespacesIoStatsReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{3}
+	return file_gateway_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListNamespacesIoStatsReq) GetSubsystemNqn() string {
@@ -782,7 +939,7 @@ type NamespaceSetQosReq struct {
 
 func (x *NamespaceSetQosReq) Reset() {
 	*x = NamespaceSetQosReq{}
-	mi := &file_gateway_proto_msgTypes[4]
+	mi := &file_gateway_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -794,7 +951,7 @@ func (x *NamespaceSetQosReq) String() string {
 func (*NamespaceSetQosReq) ProtoMessage() {}
 
 func (x *NamespaceSetQosReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[4]
+	mi := &file_gateway_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -807,7 +964,7 @@ func (x *NamespaceSetQosReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespaceSetQosReq.ProtoReflect.Descriptor instead.
 func (*NamespaceSetQosReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{4}
+	return file_gateway_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *NamespaceSetQosReq) GetSubsystemNqn() string {
@@ -879,7 +1036,7 @@ type NamespaceChangeLoadBalancingGroupReq struct {
 
 func (x *NamespaceChangeLoadBalancingGroupReq) Reset() {
 	*x = NamespaceChangeLoadBalancingGroupReq{}
-	mi := &file_gateway_proto_msgTypes[5]
+	mi := &file_gateway_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -891,7 +1048,7 @@ func (x *NamespaceChangeLoadBalancingGroupReq) String() string {
 func (*NamespaceChangeLoadBalancingGroupReq) ProtoMessage() {}
 
 func (x *NamespaceChangeLoadBalancingGroupReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[5]
+	mi := &file_gateway_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -904,7 +1061,7 @@ func (x *NamespaceChangeLoadBalancingGroupReq) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use NamespaceChangeLoadBalancingGroupReq.ProtoReflect.Descriptor instead.
 func (*NamespaceChangeLoadBalancingGroupReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{5}
+	return file_gateway_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *NamespaceChangeLoadBalancingGroupReq) GetSubsystemNqn() string {
@@ -954,7 +1111,7 @@ type NamespaceChangeVisibilityReq struct {
 
 func (x *NamespaceChangeVisibilityReq) Reset() {
 	*x = NamespaceChangeVisibilityReq{}
-	mi := &file_gateway_proto_msgTypes[6]
+	mi := &file_gateway_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -966,7 +1123,7 @@ func (x *NamespaceChangeVisibilityReq) String() string {
 func (*NamespaceChangeVisibilityReq) ProtoMessage() {}
 
 func (x *NamespaceChangeVisibilityReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[6]
+	mi := &file_gateway_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -979,7 +1136,7 @@ func (x *NamespaceChangeVisibilityReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespaceChangeVisibilityReq.ProtoReflect.Descriptor instead.
 func (*NamespaceChangeVisibilityReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{6}
+	return file_gateway_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *NamespaceChangeVisibilityReq) GetSubsystemNqn() string {
@@ -1021,7 +1178,7 @@ type NamespaceChangeLocationReq struct {
 
 func (x *NamespaceChangeLocationReq) Reset() {
 	*x = NamespaceChangeLocationReq{}
-	mi := &file_gateway_proto_msgTypes[7]
+	mi := &file_gateway_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1033,7 +1190,7 @@ func (x *NamespaceChangeLocationReq) String() string {
 func (*NamespaceChangeLocationReq) ProtoMessage() {}
 
 func (x *NamespaceChangeLocationReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[7]
+	mi := &file_gateway_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1046,7 +1203,7 @@ func (x *NamespaceChangeLocationReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespaceChangeLocationReq.ProtoReflect.Descriptor instead.
 func (*NamespaceChangeLocationReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{7}
+	return file_gateway_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *NamespaceChangeLocationReq) GetSubsystemNqn() string {
@@ -1081,7 +1238,7 @@ type NamespaceSetRbdTrashImageReq struct {
 
 func (x *NamespaceSetRbdTrashImageReq) Reset() {
 	*x = NamespaceSetRbdTrashImageReq{}
-	mi := &file_gateway_proto_msgTypes[8]
+	mi := &file_gateway_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1093,7 +1250,7 @@ func (x *NamespaceSetRbdTrashImageReq) String() string {
 func (*NamespaceSetRbdTrashImageReq) ProtoMessage() {}
 
 func (x *NamespaceSetRbdTrashImageReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[8]
+	mi := &file_gateway_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1106,7 +1263,7 @@ func (x *NamespaceSetRbdTrashImageReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespaceSetRbdTrashImageReq.ProtoReflect.Descriptor instead.
 func (*NamespaceSetRbdTrashImageReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{8}
+	return file_gateway_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *NamespaceSetRbdTrashImageReq) GetSubsystemNqn() string {
@@ -1141,7 +1298,7 @@ type NamespaceSetAutoResizeReq struct {
 
 func (x *NamespaceSetAutoResizeReq) Reset() {
 	*x = NamespaceSetAutoResizeReq{}
-	mi := &file_gateway_proto_msgTypes[9]
+	mi := &file_gateway_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1153,7 +1310,7 @@ func (x *NamespaceSetAutoResizeReq) String() string {
 func (*NamespaceSetAutoResizeReq) ProtoMessage() {}
 
 func (x *NamespaceSetAutoResizeReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[9]
+	mi := &file_gateway_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1166,7 +1323,7 @@ func (x *NamespaceSetAutoResizeReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespaceSetAutoResizeReq.ProtoReflect.Descriptor instead.
 func (*NamespaceSetAutoResizeReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{9}
+	return file_gateway_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *NamespaceSetAutoResizeReq) GetSubsystemNqn() string {
@@ -1202,7 +1359,7 @@ type NamespaceDeleteReq struct {
 
 func (x *NamespaceDeleteReq) Reset() {
 	*x = NamespaceDeleteReq{}
-	mi := &file_gateway_proto_msgTypes[10]
+	mi := &file_gateway_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1214,7 +1371,7 @@ func (x *NamespaceDeleteReq) String() string {
 func (*NamespaceDeleteReq) ProtoMessage() {}
 
 func (x *NamespaceDeleteReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[10]
+	mi := &file_gateway_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1227,7 +1384,7 @@ func (x *NamespaceDeleteReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespaceDeleteReq.ProtoReflect.Descriptor instead.
 func (*NamespaceDeleteReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{10}
+	return file_gateway_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *NamespaceDeleteReq) GetSubsystemNqn() string {
@@ -1270,7 +1427,7 @@ type NamespaceAddHostReq struct {
 
 func (x *NamespaceAddHostReq) Reset() {
 	*x = NamespaceAddHostReq{}
-	mi := &file_gateway_proto_msgTypes[11]
+	mi := &file_gateway_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1282,7 +1439,7 @@ func (x *NamespaceAddHostReq) String() string {
 func (*NamespaceAddHostReq) ProtoMessage() {}
 
 func (x *NamespaceAddHostReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[11]
+	mi := &file_gateway_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1295,7 +1452,7 @@ func (x *NamespaceAddHostReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespaceAddHostReq.ProtoReflect.Descriptor instead.
 func (*NamespaceAddHostReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{11}
+	return file_gateway_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *NamespaceAddHostReq) GetSubsystemNqn() string {
@@ -1337,7 +1494,7 @@ type NamespaceDeleteHostReq struct {
 
 func (x *NamespaceDeleteHostReq) Reset() {
 	*x = NamespaceDeleteHostReq{}
-	mi := &file_gateway_proto_msgTypes[12]
+	mi := &file_gateway_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1349,7 +1506,7 @@ func (x *NamespaceDeleteHostReq) String() string {
 func (*NamespaceDeleteHostReq) ProtoMessage() {}
 
 func (x *NamespaceDeleteHostReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[12]
+	mi := &file_gateway_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1362,7 +1519,7 @@ func (x *NamespaceDeleteHostReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespaceDeleteHostReq.ProtoReflect.Descriptor instead.
 func (*NamespaceDeleteHostReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{12}
+	return file_gateway_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *NamespaceDeleteHostReq) GetSubsystemNqn() string {
@@ -1396,7 +1553,7 @@ type NamespaceUnpinReq struct {
 
 func (x *NamespaceUnpinReq) Reset() {
 	*x = NamespaceUnpinReq{}
-	mi := &file_gateway_proto_msgTypes[13]
+	mi := &file_gateway_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1408,7 +1565,7 @@ func (x *NamespaceUnpinReq) String() string {
 func (*NamespaceUnpinReq) ProtoMessage() {}
 
 func (x *NamespaceUnpinReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[13]
+	mi := &file_gateway_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1421,7 +1578,7 @@ func (x *NamespaceUnpinReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespaceUnpinReq.ProtoReflect.Descriptor instead.
 func (*NamespaceUnpinReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{13}
+	return file_gateway_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *NamespaceUnpinReq) GetSubsystemNqn() string {
@@ -1438,6 +1595,66 @@ func (x *NamespaceUnpinReq) GetNsid() uint32 {
 	return 0
 }
 
+type NamespaceSetKvExecAllowlistReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SubsystemNqn  string                 `protobuf:"bytes,1,opt,name=subsystem_nqn,json=subsystemNqn,proto3" json:"subsystem_nqn,omitempty"`
+	Nsid          uint32                 `protobuf:"varint,2,opt,name=nsid,proto3" json:"nsid,omitempty"`
+	Allowlist     []string               `protobuf:"bytes,3,rep,name=allowlist,proto3" json:"allowlist,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NamespaceSetKvExecAllowlistReq) Reset() {
+	*x = NamespaceSetKvExecAllowlistReq{}
+	mi := &file_gateway_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NamespaceSetKvExecAllowlistReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NamespaceSetKvExecAllowlistReq) ProtoMessage() {}
+
+func (x *NamespaceSetKvExecAllowlistReq) ProtoReflect() protoreflect.Message {
+	mi := &file_gateway_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NamespaceSetKvExecAllowlistReq.ProtoReflect.Descriptor instead.
+func (*NamespaceSetKvExecAllowlistReq) Descriptor() ([]byte, []int) {
+	return file_gateway_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *NamespaceSetKvExecAllowlistReq) GetSubsystemNqn() string {
+	if x != nil {
+		return x.SubsystemNqn
+	}
+	return ""
+}
+
+func (x *NamespaceSetKvExecAllowlistReq) GetNsid() uint32 {
+	if x != nil {
+		return x.Nsid
+	}
+	return 0
+}
+
+func (x *NamespaceSetKvExecAllowlistReq) GetAllowlist() []string {
+	if x != nil {
+		return x.Allowlist
+	}
+	return nil
+}
+
 type CreateSubsystemReq struct {
 	state                      protoimpl.MessageState `protogen:"open.v1"`
 	SubsystemNqn               string                 `protobuf:"bytes,1,opt,name=subsystem_nqn,json=subsystemNqn,proto3" json:"subsystem_nqn,omitempty"`
@@ -1452,13 +1669,14 @@ type CreateSubsystemReq struct {
 	Port                       *uint32                `protobuf:"varint,10,opt,name=port,proto3,oneof" json:"port,omitempty"`
 	ModelName                  *string                `protobuf:"bytes,11,opt,name=model_name,json=modelName,proto3,oneof" json:"model_name,omitempty"`
 	UseGroupConfigNetworkMasks *bool                  `protobuf:"varint,12,opt,name=use_group_config_network_masks,json=useGroupConfigNetworkMasks,proto3,oneof" json:"use_group_config_network_masks,omitempty"`
+	Kv                         *bool                  `protobuf:"varint,13,opt,name=kv,proto3,oneof" json:"kv,omitempty"`
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
 
 func (x *CreateSubsystemReq) Reset() {
 	*x = CreateSubsystemReq{}
-	mi := &file_gateway_proto_msgTypes[14]
+	mi := &file_gateway_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1470,7 +1688,7 @@ func (x *CreateSubsystemReq) String() string {
 func (*CreateSubsystemReq) ProtoMessage() {}
 
 func (x *CreateSubsystemReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[14]
+	mi := &file_gateway_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1483,7 +1701,7 @@ func (x *CreateSubsystemReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateSubsystemReq.ProtoReflect.Descriptor instead.
 func (*CreateSubsystemReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{14}
+	return file_gateway_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *CreateSubsystemReq) GetSubsystemNqn() string {
@@ -1570,6 +1788,13 @@ func (x *CreateSubsystemReq) GetUseGroupConfigNetworkMasks() bool {
 	return false
 }
 
+func (x *CreateSubsystemReq) GetKv() bool {
+	if x != nil && x.Kv != nil {
+		return *x.Kv
+	}
+	return false
+}
+
 type DeleteSubsystemReq struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SubsystemNqn  string                 `protobuf:"bytes,1,opt,name=subsystem_nqn,json=subsystemNqn,proto3" json:"subsystem_nqn,omitempty"`
@@ -1581,7 +1806,7 @@ type DeleteSubsystemReq struct {
 
 func (x *DeleteSubsystemReq) Reset() {
 	*x = DeleteSubsystemReq{}
-	mi := &file_gateway_proto_msgTypes[15]
+	mi := &file_gateway_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1593,7 +1818,7 @@ func (x *DeleteSubsystemReq) String() string {
 func (*DeleteSubsystemReq) ProtoMessage() {}
 
 func (x *DeleteSubsystemReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[15]
+	mi := &file_gateway_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1606,7 +1831,7 @@ func (x *DeleteSubsystemReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSubsystemReq.ProtoReflect.Descriptor instead.
 func (*DeleteSubsystemReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{15}
+	return file_gateway_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *DeleteSubsystemReq) GetSubsystemNqn() string {
@@ -1640,7 +1865,7 @@ type ChangeSubsystemKeyReq struct {
 
 func (x *ChangeSubsystemKeyReq) Reset() {
 	*x = ChangeSubsystemKeyReq{}
-	mi := &file_gateway_proto_msgTypes[16]
+	mi := &file_gateway_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1652,7 +1877,7 @@ func (x *ChangeSubsystemKeyReq) String() string {
 func (*ChangeSubsystemKeyReq) ProtoMessage() {}
 
 func (x *ChangeSubsystemKeyReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[16]
+	mi := &file_gateway_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1665,7 +1890,7 @@ func (x *ChangeSubsystemKeyReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangeSubsystemKeyReq.ProtoReflect.Descriptor instead.
 func (*ChangeSubsystemKeyReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{16}
+	return file_gateway_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ChangeSubsystemKeyReq) GetSubsystemNqn() string {
@@ -1692,7 +1917,7 @@ type AddSubsystemNetworkReq struct {
 
 func (x *AddSubsystemNetworkReq) Reset() {
 	*x = AddSubsystemNetworkReq{}
-	mi := &file_gateway_proto_msgTypes[17]
+	mi := &file_gateway_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1704,7 +1929,7 @@ func (x *AddSubsystemNetworkReq) String() string {
 func (*AddSubsystemNetworkReq) ProtoMessage() {}
 
 func (x *AddSubsystemNetworkReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[17]
+	mi := &file_gateway_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1717,7 +1942,7 @@ func (x *AddSubsystemNetworkReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddSubsystemNetworkReq.ProtoReflect.Descriptor instead.
 func (*AddSubsystemNetworkReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{17}
+	return file_gateway_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *AddSubsystemNetworkReq) GetSubsystemNqn() string {
@@ -1744,7 +1969,7 @@ type DelSubsystemNetworkReq struct {
 
 func (x *DelSubsystemNetworkReq) Reset() {
 	*x = DelSubsystemNetworkReq{}
-	mi := &file_gateway_proto_msgTypes[18]
+	mi := &file_gateway_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1756,7 +1981,7 @@ func (x *DelSubsystemNetworkReq) String() string {
 func (*DelSubsystemNetworkReq) ProtoMessage() {}
 
 func (x *DelSubsystemNetworkReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[18]
+	mi := &file_gateway_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1769,7 +1994,7 @@ func (x *DelSubsystemNetworkReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DelSubsystemNetworkReq.ProtoReflect.Descriptor instead.
 func (*DelSubsystemNetworkReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{18}
+	return file_gateway_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *DelSubsystemNetworkReq) GetSubsystemNqn() string {
@@ -1795,7 +2020,7 @@ type GwRefreshNetworkReq struct {
 
 func (x *GwRefreshNetworkReq) Reset() {
 	*x = GwRefreshNetworkReq{}
-	mi := &file_gateway_proto_msgTypes[19]
+	mi := &file_gateway_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1807,7 +2032,7 @@ func (x *GwRefreshNetworkReq) String() string {
 func (*GwRefreshNetworkReq) ProtoMessage() {}
 
 func (x *GwRefreshNetworkReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[19]
+	mi := &file_gateway_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1820,7 +2045,7 @@ func (x *GwRefreshNetworkReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GwRefreshNetworkReq.ProtoReflect.Descriptor instead.
 func (*GwRefreshNetworkReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{19}
+	return file_gateway_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *GwRefreshNetworkReq) GetSubsystemNqn() string {
@@ -1842,7 +2067,7 @@ type GwRefreshNetworkStatus struct {
 
 func (x *GwRefreshNetworkStatus) Reset() {
 	*x = GwRefreshNetworkStatus{}
-	mi := &file_gateway_proto_msgTypes[20]
+	mi := &file_gateway_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1854,7 +2079,7 @@ func (x *GwRefreshNetworkStatus) String() string {
 func (*GwRefreshNetworkStatus) ProtoMessage() {}
 
 func (x *GwRefreshNetworkStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[20]
+	mi := &file_gateway_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1867,7 +2092,7 @@ func (x *GwRefreshNetworkStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GwRefreshNetworkStatus.ProtoReflect.Descriptor instead.
 func (*GwRefreshNetworkStatus) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{20}
+	return file_gateway_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *GwRefreshNetworkStatus) GetStatus() int32 {
@@ -1910,7 +2135,7 @@ type SetSubsystemUseGroupConfigNetworkMasksStatus struct {
 
 func (x *SetSubsystemUseGroupConfigNetworkMasksStatus) Reset() {
 	*x = SetSubsystemUseGroupConfigNetworkMasksStatus{}
-	mi := &file_gateway_proto_msgTypes[21]
+	mi := &file_gateway_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1922,7 +2147,7 @@ func (x *SetSubsystemUseGroupConfigNetworkMasksStatus) String() string {
 func (*SetSubsystemUseGroupConfigNetworkMasksStatus) ProtoMessage() {}
 
 func (x *SetSubsystemUseGroupConfigNetworkMasksStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[21]
+	mi := &file_gateway_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1935,7 +2160,7 @@ func (x *SetSubsystemUseGroupConfigNetworkMasksStatus) ProtoReflect() protorefle
 
 // Deprecated: Use SetSubsystemUseGroupConfigNetworkMasksStatus.ProtoReflect.Descriptor instead.
 func (*SetSubsystemUseGroupConfigNetworkMasksStatus) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{21}
+	return file_gateway_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *SetSubsystemUseGroupConfigNetworkMasksStatus) GetStatus() int32 {
@@ -1976,7 +2201,7 @@ type SetSubsystemUseGroupConfigNetworkMasksReq struct {
 
 func (x *SetSubsystemUseGroupConfigNetworkMasksReq) Reset() {
 	*x = SetSubsystemUseGroupConfigNetworkMasksReq{}
-	mi := &file_gateway_proto_msgTypes[22]
+	mi := &file_gateway_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1988,7 +2213,7 @@ func (x *SetSubsystemUseGroupConfigNetworkMasksReq) String() string {
 func (*SetSubsystemUseGroupConfigNetworkMasksReq) ProtoMessage() {}
 
 func (x *SetSubsystemUseGroupConfigNetworkMasksReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[22]
+	mi := &file_gateway_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2001,7 +2226,7 @@ func (x *SetSubsystemUseGroupConfigNetworkMasksReq) ProtoReflect() protoreflect.
 
 // Deprecated: Use SetSubsystemUseGroupConfigNetworkMasksReq.ProtoReflect.Descriptor instead.
 func (*SetSubsystemUseGroupConfigNetworkMasksReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{22}
+	return file_gateway_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *SetSubsystemUseGroupConfigNetworkMasksReq) GetSubsystemNqn() string {
@@ -2028,7 +2253,7 @@ type KmipServerEndpoint struct {
 
 func (x *KmipServerEndpoint) Reset() {
 	*x = KmipServerEndpoint{}
-	mi := &file_gateway_proto_msgTypes[23]
+	mi := &file_gateway_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2040,7 +2265,7 @@ func (x *KmipServerEndpoint) String() string {
 func (*KmipServerEndpoint) ProtoMessage() {}
 
 func (x *KmipServerEndpoint) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[23]
+	mi := &file_gateway_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2053,7 +2278,7 @@ func (x *KmipServerEndpoint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KmipServerEndpoint.ProtoReflect.Descriptor instead.
 func (*KmipServerEndpoint) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{23}
+	return file_gateway_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *KmipServerEndpoint) GetAddress() string {
@@ -2082,7 +2307,7 @@ type KmipServerEndpointCli struct {
 
 func (x *KmipServerEndpointCli) Reset() {
 	*x = KmipServerEndpointCli{}
-	mi := &file_gateway_proto_msgTypes[24]
+	mi := &file_gateway_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2094,7 +2319,7 @@ func (x *KmipServerEndpointCli) String() string {
 func (*KmipServerEndpointCli) ProtoMessage() {}
 
 func (x *KmipServerEndpointCli) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[24]
+	mi := &file_gateway_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2107,7 +2332,7 @@ func (x *KmipServerEndpointCli) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KmipServerEndpointCli.ProtoReflect.Descriptor instead.
 func (*KmipServerEndpointCli) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{24}
+	return file_gateway_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *KmipServerEndpointCli) GetSubsystemNqn() string {
@@ -2149,7 +2374,7 @@ type AddKmipServerEndpointsReq struct {
 
 func (x *AddKmipServerEndpointsReq) Reset() {
 	*x = AddKmipServerEndpointsReq{}
-	mi := &file_gateway_proto_msgTypes[25]
+	mi := &file_gateway_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2161,7 +2386,7 @@ func (x *AddKmipServerEndpointsReq) String() string {
 func (*AddKmipServerEndpointsReq) ProtoMessage() {}
 
 func (x *AddKmipServerEndpointsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[25]
+	mi := &file_gateway_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2174,7 +2399,7 @@ func (x *AddKmipServerEndpointsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddKmipServerEndpointsReq.ProtoReflect.Descriptor instead.
 func (*AddKmipServerEndpointsReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{25}
+	return file_gateway_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *AddKmipServerEndpointsReq) GetSubsystemNqn() string {
@@ -2210,7 +2435,7 @@ type DelKmipServerEndpointsReq struct {
 
 func (x *DelKmipServerEndpointsReq) Reset() {
 	*x = DelKmipServerEndpointsReq{}
-	mi := &file_gateway_proto_msgTypes[26]
+	mi := &file_gateway_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2222,7 +2447,7 @@ func (x *DelKmipServerEndpointsReq) String() string {
 func (*DelKmipServerEndpointsReq) ProtoMessage() {}
 
 func (x *DelKmipServerEndpointsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[26]
+	mi := &file_gateway_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2235,7 +2460,7 @@ func (x *DelKmipServerEndpointsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DelKmipServerEndpointsReq.ProtoReflect.Descriptor instead.
 func (*DelKmipServerEndpointsReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{26}
+	return file_gateway_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *DelKmipServerEndpointsReq) GetSubsystemNqn() string {
@@ -2276,7 +2501,7 @@ type ListKmipServerEndpointsReq struct {
 
 func (x *ListKmipServerEndpointsReq) Reset() {
 	*x = ListKmipServerEndpointsReq{}
-	mi := &file_gateway_proto_msgTypes[27]
+	mi := &file_gateway_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2288,7 +2513,7 @@ func (x *ListKmipServerEndpointsReq) String() string {
 func (*ListKmipServerEndpointsReq) ProtoMessage() {}
 
 func (x *ListKmipServerEndpointsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[27]
+	mi := &file_gateway_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2301,7 +2526,7 @@ func (x *ListKmipServerEndpointsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListKmipServerEndpointsReq.ProtoReflect.Descriptor instead.
 func (*ListKmipServerEndpointsReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{27}
+	return file_gateway_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ListKmipServerEndpointsReq) GetSubsystemNqn() string {
@@ -2329,7 +2554,7 @@ type KmipServerEndpointsInfo struct {
 
 func (x *KmipServerEndpointsInfo) Reset() {
 	*x = KmipServerEndpointsInfo{}
-	mi := &file_gateway_proto_msgTypes[28]
+	mi := &file_gateway_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2341,7 +2566,7 @@ func (x *KmipServerEndpointsInfo) String() string {
 func (*KmipServerEndpointsInfo) ProtoMessage() {}
 
 func (x *KmipServerEndpointsInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[28]
+	mi := &file_gateway_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2354,7 +2579,7 @@ func (x *KmipServerEndpointsInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KmipServerEndpointsInfo.ProtoReflect.Descriptor instead.
 func (*KmipServerEndpointsInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{28}
+	return file_gateway_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *KmipServerEndpointsInfo) GetStatus() int32 {
@@ -2383,13 +2608,14 @@ type ListNamespacesReq struct {
 	Subsystem     string                 `protobuf:"bytes,1,opt,name=subsystem,proto3" json:"subsystem,omitempty"`
 	Nsid          *uint32                `protobuf:"varint,2,opt,name=nsid,proto3,oneof" json:"nsid,omitempty"`
 	Uuid          *string                `protobuf:"bytes,3,opt,name=uuid,proto3,oneof" json:"uuid,omitempty"`
+	NamespaceType *NamespaceType         `protobuf:"varint,4,opt,name=namespace_type,json=namespaceType,proto3,enum=NamespaceType,oneof" json:"namespace_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListNamespacesReq) Reset() {
 	*x = ListNamespacesReq{}
-	mi := &file_gateway_proto_msgTypes[29]
+	mi := &file_gateway_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2401,7 +2627,7 @@ func (x *ListNamespacesReq) String() string {
 func (*ListNamespacesReq) ProtoMessage() {}
 
 func (x *ListNamespacesReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[29]
+	mi := &file_gateway_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2414,7 +2640,7 @@ func (x *ListNamespacesReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListNamespacesReq.ProtoReflect.Descriptor instead.
 func (*ListNamespacesReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{29}
+	return file_gateway_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ListNamespacesReq) GetSubsystem() string {
@@ -2438,6 +2664,13 @@ func (x *ListNamespacesReq) GetUuid() string {
 	return ""
 }
 
+func (x *ListNamespacesReq) GetNamespaceType() NamespaceType {
+	if x != nil && x.NamespaceType != nil {
+		return *x.NamespaceType
+	}
+	return NamespaceType_ALL
+}
+
 type AddHostReq struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	SubsystemNqn      string                 `protobuf:"bytes,1,opt,name=subsystem_nqn,json=subsystemNqn,proto3" json:"subsystem_nqn,omitempty"`
@@ -2454,7 +2687,7 @@ type AddHostReq struct {
 
 func (x *AddHostReq) Reset() {
 	*x = AddHostReq{}
-	mi := &file_gateway_proto_msgTypes[30]
+	mi := &file_gateway_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2466,7 +2699,7 @@ func (x *AddHostReq) String() string {
 func (*AddHostReq) ProtoMessage() {}
 
 func (x *AddHostReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[30]
+	mi := &file_gateway_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2479,7 +2712,7 @@ func (x *AddHostReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddHostReq.ProtoReflect.Descriptor instead.
 func (*AddHostReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{30}
+	return file_gateway_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *AddHostReq) GetSubsystemNqn() string {
@@ -2550,7 +2783,7 @@ type ChangeHostKeyReq struct {
 
 func (x *ChangeHostKeyReq) Reset() {
 	*x = ChangeHostKeyReq{}
-	mi := &file_gateway_proto_msgTypes[31]
+	mi := &file_gateway_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2562,7 +2795,7 @@ func (x *ChangeHostKeyReq) String() string {
 func (*ChangeHostKeyReq) ProtoMessage() {}
 
 func (x *ChangeHostKeyReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[31]
+	mi := &file_gateway_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2575,7 +2808,7 @@ func (x *ChangeHostKeyReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangeHostKeyReq.ProtoReflect.Descriptor instead.
 func (*ChangeHostKeyReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{31}
+	return file_gateway_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ChangeHostKeyReq) GetSubsystemNqn() string {
@@ -2617,7 +2850,7 @@ type GetConnectionIoStatisticsReq struct {
 
 func (x *GetConnectionIoStatisticsReq) Reset() {
 	*x = GetConnectionIoStatisticsReq{}
-	mi := &file_gateway_proto_msgTypes[32]
+	mi := &file_gateway_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2629,7 +2862,7 @@ func (x *GetConnectionIoStatisticsReq) String() string {
 func (*GetConnectionIoStatisticsReq) ProtoMessage() {}
 
 func (x *GetConnectionIoStatisticsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[32]
+	mi := &file_gateway_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2642,7 +2875,7 @@ func (x *GetConnectionIoStatisticsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetConnectionIoStatisticsReq.ProtoReflect.Descriptor instead.
 func (*GetConnectionIoStatisticsReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{32}
+	return file_gateway_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *GetConnectionIoStatisticsReq) GetSubsystemNqn() string {
@@ -2678,7 +2911,7 @@ type GetConnectionExtendedIoStatisticsReq struct {
 
 func (x *GetConnectionExtendedIoStatisticsReq) Reset() {
 	*x = GetConnectionExtendedIoStatisticsReq{}
-	mi := &file_gateway_proto_msgTypes[33]
+	mi := &file_gateway_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2690,7 +2923,7 @@ func (x *GetConnectionExtendedIoStatisticsReq) String() string {
 func (*GetConnectionExtendedIoStatisticsReq) ProtoMessage() {}
 
 func (x *GetConnectionExtendedIoStatisticsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[33]
+	mi := &file_gateway_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2703,7 +2936,7 @@ func (x *GetConnectionExtendedIoStatisticsReq) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use GetConnectionExtendedIoStatisticsReq.ProtoReflect.Descriptor instead.
 func (*GetConnectionExtendedIoStatisticsReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{33}
+	return file_gateway_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *GetConnectionExtendedIoStatisticsReq) GetSubsystemNqn() string {
@@ -2746,7 +2979,7 @@ type RemoveHostReq struct {
 
 func (x *RemoveHostReq) Reset() {
 	*x = RemoveHostReq{}
-	mi := &file_gateway_proto_msgTypes[34]
+	mi := &file_gateway_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2758,7 +2991,7 @@ func (x *RemoveHostReq) String() string {
 func (*RemoveHostReq) ProtoMessage() {}
 
 func (x *RemoveHostReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[34]
+	mi := &file_gateway_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2771,7 +3004,7 @@ func (x *RemoveHostReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveHostReq.ProtoReflect.Descriptor instead.
 func (*RemoveHostReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{34}
+	return file_gateway_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *RemoveHostReq) GetSubsystemNqn() string {
@@ -2813,7 +3046,7 @@ type SetKeepHostConnectedReq struct {
 
 func (x *SetKeepHostConnectedReq) Reset() {
 	*x = SetKeepHostConnectedReq{}
-	mi := &file_gateway_proto_msgTypes[35]
+	mi := &file_gateway_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2825,7 +3058,7 @@ func (x *SetKeepHostConnectedReq) String() string {
 func (*SetKeepHostConnectedReq) ProtoMessage() {}
 
 func (x *SetKeepHostConnectedReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[35]
+	mi := &file_gateway_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2838,7 +3071,7 @@ func (x *SetKeepHostConnectedReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetKeepHostConnectedReq.ProtoReflect.Descriptor instead.
 func (*SetKeepHostConnectedReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{35}
+	return file_gateway_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *SetKeepHostConnectedReq) GetSubsystemNqn() string {
@@ -2872,7 +3105,7 @@ type ListHostsReq struct {
 
 func (x *ListHostsReq) Reset() {
 	*x = ListHostsReq{}
-	mi := &file_gateway_proto_msgTypes[36]
+	mi := &file_gateway_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2884,7 +3117,7 @@ func (x *ListHostsReq) String() string {
 func (*ListHostsReq) ProtoMessage() {}
 
 func (x *ListHostsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[36]
+	mi := &file_gateway_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2897,7 +3130,7 @@ func (x *ListHostsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHostsReq.ProtoReflect.Descriptor instead.
 func (*ListHostsReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{36}
+	return file_gateway_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ListHostsReq) GetSubsystem() string {
@@ -2924,7 +3157,7 @@ type ListConnectionsReq struct {
 
 func (x *ListConnectionsReq) Reset() {
 	*x = ListConnectionsReq{}
-	mi := &file_gateway_proto_msgTypes[37]
+	mi := &file_gateway_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2936,7 +3169,7 @@ func (x *ListConnectionsReq) String() string {
 func (*ListConnectionsReq) ProtoMessage() {}
 
 func (x *ListConnectionsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[37]
+	mi := &file_gateway_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2949,7 +3182,7 @@ func (x *ListConnectionsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListConnectionsReq.ProtoReflect.Descriptor instead.
 func (*ListConnectionsReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{37}
+	return file_gateway_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ListConnectionsReq) GetSubsystem() string {
@@ -2982,7 +3215,7 @@ type CreateListenerReq struct {
 
 func (x *CreateListenerReq) Reset() {
 	*x = CreateListenerReq{}
-	mi := &file_gateway_proto_msgTypes[38]
+	mi := &file_gateway_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2994,7 +3227,7 @@ func (x *CreateListenerReq) String() string {
 func (*CreateListenerReq) ProtoMessage() {}
 
 func (x *CreateListenerReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[38]
+	mi := &file_gateway_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3007,7 +3240,7 @@ func (x *CreateListenerReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateListenerReq.ProtoReflect.Descriptor instead.
 func (*CreateListenerReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{38}
+	return file_gateway_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *CreateListenerReq) GetNqn() string {
@@ -3080,7 +3313,7 @@ type DeleteListenerReq struct {
 
 func (x *DeleteListenerReq) Reset() {
 	*x = DeleteListenerReq{}
-	mi := &file_gateway_proto_msgTypes[39]
+	mi := &file_gateway_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3092,7 +3325,7 @@ func (x *DeleteListenerReq) String() string {
 func (*DeleteListenerReq) ProtoMessage() {}
 
 func (x *DeleteListenerReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[39]
+	mi := &file_gateway_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3105,7 +3338,7 @@ func (x *DeleteListenerReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteListenerReq.ProtoReflect.Descriptor instead.
 func (*DeleteListenerReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{39}
+	return file_gateway_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *DeleteListenerReq) GetNqn() string {
@@ -3159,7 +3392,7 @@ type ListListenersReq struct {
 
 func (x *ListListenersReq) Reset() {
 	*x = ListListenersReq{}
-	mi := &file_gateway_proto_msgTypes[40]
+	mi := &file_gateway_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3171,7 +3404,7 @@ func (x *ListListenersReq) String() string {
 func (*ListListenersReq) ProtoMessage() {}
 
 func (x *ListListenersReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[40]
+	mi := &file_gateway_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3184,7 +3417,7 @@ func (x *ListListenersReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListListenersReq.ProtoReflect.Descriptor instead.
 func (*ListListenersReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{40}
+	return file_gateway_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *ListListenersReq) GetSubsystem() string {
@@ -3204,7 +3437,7 @@ type ListSubsystemsReq struct {
 
 func (x *ListSubsystemsReq) Reset() {
 	*x = ListSubsystemsReq{}
-	mi := &file_gateway_proto_msgTypes[41]
+	mi := &file_gateway_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3216,7 +3449,7 @@ func (x *ListSubsystemsReq) String() string {
 func (*ListSubsystemsReq) ProtoMessage() {}
 
 func (x *ListSubsystemsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[41]
+	mi := &file_gateway_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3229,7 +3462,7 @@ func (x *ListSubsystemsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSubsystemsReq.ProtoReflect.Descriptor instead.
 func (*ListSubsystemsReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{41}
+	return file_gateway_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ListSubsystemsReq) GetSubsystemNqn() string {
@@ -3254,7 +3487,7 @@ type GetSubsystemsReq struct {
 
 func (x *GetSubsystemsReq) Reset() {
 	*x = GetSubsystemsReq{}
-	mi := &file_gateway_proto_msgTypes[42]
+	mi := &file_gateway_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3266,7 +3499,7 @@ func (x *GetSubsystemsReq) String() string {
 func (*GetSubsystemsReq) ProtoMessage() {}
 
 func (x *GetSubsystemsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[42]
+	mi := &file_gateway_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3279,7 +3512,7 @@ func (x *GetSubsystemsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSubsystemsReq.ProtoReflect.Descriptor instead.
 func (*GetSubsystemsReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{42}
+	return file_gateway_proto_rawDescGZIP(), []int{44}
 }
 
 type GetSpdkNvmfLogFlagsAndLevelReq struct {
@@ -3291,7 +3524,7 @@ type GetSpdkNvmfLogFlagsAndLevelReq struct {
 
 func (x *GetSpdkNvmfLogFlagsAndLevelReq) Reset() {
 	*x = GetSpdkNvmfLogFlagsAndLevelReq{}
-	mi := &file_gateway_proto_msgTypes[43]
+	mi := &file_gateway_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3303,7 +3536,7 @@ func (x *GetSpdkNvmfLogFlagsAndLevelReq) String() string {
 func (*GetSpdkNvmfLogFlagsAndLevelReq) ProtoMessage() {}
 
 func (x *GetSpdkNvmfLogFlagsAndLevelReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[43]
+	mi := &file_gateway_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3316,7 +3549,7 @@ func (x *GetSpdkNvmfLogFlagsAndLevelReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSpdkNvmfLogFlagsAndLevelReq.ProtoReflect.Descriptor instead.
 func (*GetSpdkNvmfLogFlagsAndLevelReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{43}
+	return file_gateway_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *GetSpdkNvmfLogFlagsAndLevelReq) GetAllLogFlags() bool {
@@ -3335,7 +3568,7 @@ type DisableSpdkNvmfLogsReq struct {
 
 func (x *DisableSpdkNvmfLogsReq) Reset() {
 	*x = DisableSpdkNvmfLogsReq{}
-	mi := &file_gateway_proto_msgTypes[44]
+	mi := &file_gateway_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3347,7 +3580,7 @@ func (x *DisableSpdkNvmfLogsReq) String() string {
 func (*DisableSpdkNvmfLogsReq) ProtoMessage() {}
 
 func (x *DisableSpdkNvmfLogsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[44]
+	mi := &file_gateway_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3360,7 +3593,7 @@ func (x *DisableSpdkNvmfLogsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DisableSpdkNvmfLogsReq.ProtoReflect.Descriptor instead.
 func (*DisableSpdkNvmfLogsReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{44}
+	return file_gateway_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *DisableSpdkNvmfLogsReq) GetExtraLogFlags() []string {
@@ -3381,7 +3614,7 @@ type SetSpdkNvmfLogsReq struct {
 
 func (x *SetSpdkNvmfLogsReq) Reset() {
 	*x = SetSpdkNvmfLogsReq{}
-	mi := &file_gateway_proto_msgTypes[45]
+	mi := &file_gateway_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3393,7 +3626,7 @@ func (x *SetSpdkNvmfLogsReq) String() string {
 func (*SetSpdkNvmfLogsReq) ProtoMessage() {}
 
 func (x *SetSpdkNvmfLogsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[45]
+	mi := &file_gateway_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3406,7 +3639,7 @@ func (x *SetSpdkNvmfLogsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetSpdkNvmfLogsReq.ProtoReflect.Descriptor instead.
 func (*SetSpdkNvmfLogsReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{45}
+	return file_gateway_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *SetSpdkNvmfLogsReq) GetLogLevel() LogLevel {
@@ -3439,7 +3672,7 @@ type GetGatewayInfoReq struct {
 
 func (x *GetGatewayInfoReq) Reset() {
 	*x = GetGatewayInfoReq{}
-	mi := &file_gateway_proto_msgTypes[46]
+	mi := &file_gateway_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3451,7 +3684,7 @@ func (x *GetGatewayInfoReq) String() string {
 func (*GetGatewayInfoReq) ProtoMessage() {}
 
 func (x *GetGatewayInfoReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[46]
+	mi := &file_gateway_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3464,7 +3697,7 @@ func (x *GetGatewayInfoReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGatewayInfoReq.ProtoReflect.Descriptor instead.
 func (*GetGatewayInfoReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{46}
+	return file_gateway_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *GetGatewayInfoReq) GetCliVersion() string {
@@ -3482,7 +3715,7 @@ type GetGatewayLogLevelReq struct {
 
 func (x *GetGatewayLogLevelReq) Reset() {
 	*x = GetGatewayLogLevelReq{}
-	mi := &file_gateway_proto_msgTypes[47]
+	mi := &file_gateway_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3494,7 +3727,7 @@ func (x *GetGatewayLogLevelReq) String() string {
 func (*GetGatewayLogLevelReq) ProtoMessage() {}
 
 func (x *GetGatewayLogLevelReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[47]
+	mi := &file_gateway_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3507,7 +3740,7 @@ func (x *GetGatewayLogLevelReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGatewayLogLevelReq.ProtoReflect.Descriptor instead.
 func (*GetGatewayLogLevelReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{47}
+	return file_gateway_proto_rawDescGZIP(), []int{49}
 }
 
 type SetGatewayLogLevelReq struct {
@@ -3519,7 +3752,7 @@ type SetGatewayLogLevelReq struct {
 
 func (x *SetGatewayLogLevelReq) Reset() {
 	*x = SetGatewayLogLevelReq{}
-	mi := &file_gateway_proto_msgTypes[48]
+	mi := &file_gateway_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3531,7 +3764,7 @@ func (x *SetGatewayLogLevelReq) String() string {
 func (*SetGatewayLogLevelReq) ProtoMessage() {}
 
 func (x *SetGatewayLogLevelReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[48]
+	mi := &file_gateway_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3544,7 +3777,7 @@ func (x *SetGatewayLogLevelReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetGatewayLogLevelReq.ProtoReflect.Descriptor instead.
 func (*SetGatewayLogLevelReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{48}
+	return file_gateway_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *SetGatewayLogLevelReq) GetLogLevel() GwLogLevel {
@@ -3563,7 +3796,7 @@ type ShowGatewayListenersInfoReq struct {
 
 func (x *ShowGatewayListenersInfoReq) Reset() {
 	*x = ShowGatewayListenersInfoReq{}
-	mi := &file_gateway_proto_msgTypes[49]
+	mi := &file_gateway_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3575,7 +3808,7 @@ func (x *ShowGatewayListenersInfoReq) String() string {
 func (*ShowGatewayListenersInfoReq) ProtoMessage() {}
 
 func (x *ShowGatewayListenersInfoReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[49]
+	mi := &file_gateway_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3588,7 +3821,7 @@ func (x *ShowGatewayListenersInfoReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ShowGatewayListenersInfoReq.ProtoReflect.Descriptor instead.
 func (*ShowGatewayListenersInfoReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{49}
+	return file_gateway_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *ShowGatewayListenersInfoReq) GetSubsystemNqn() string {
@@ -3606,7 +3839,7 @@ type GetGatewayStatsReq struct {
 
 func (x *GetGatewayStatsReq) Reset() {
 	*x = GetGatewayStatsReq{}
-	mi := &file_gateway_proto_msgTypes[50]
+	mi := &file_gateway_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3618,7 +3851,7 @@ func (x *GetGatewayStatsReq) String() string {
 func (*GetGatewayStatsReq) ProtoMessage() {}
 
 func (x *GetGatewayStatsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[50]
+	mi := &file_gateway_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3631,7 +3864,7 @@ func (x *GetGatewayStatsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGatewayStatsReq.ProtoReflect.Descriptor instead.
 func (*GetGatewayStatsReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{50}
+	return file_gateway_proto_rawDescGZIP(), []int{52}
 }
 
 type GetThreadStatsReq struct {
@@ -3642,7 +3875,7 @@ type GetThreadStatsReq struct {
 
 func (x *GetThreadStatsReq) Reset() {
 	*x = GetThreadStatsReq{}
-	mi := &file_gateway_proto_msgTypes[51]
+	mi := &file_gateway_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3654,7 +3887,7 @@ func (x *GetThreadStatsReq) String() string {
 func (*GetThreadStatsReq) ProtoMessage() {}
 
 func (x *GetThreadStatsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[51]
+	mi := &file_gateway_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3667,7 +3900,7 @@ func (x *GetThreadStatsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetThreadStatsReq.ProtoReflect.Descriptor instead.
 func (*GetThreadStatsReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{51}
+	return file_gateway_proto_rawDescGZIP(), []int{53}
 }
 
 type SetGatewayIoStatsModeReq struct {
@@ -3679,7 +3912,7 @@ type SetGatewayIoStatsModeReq struct {
 
 func (x *SetGatewayIoStatsModeReq) Reset() {
 	*x = SetGatewayIoStatsModeReq{}
-	mi := &file_gateway_proto_msgTypes[52]
+	mi := &file_gateway_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3691,7 +3924,7 @@ func (x *SetGatewayIoStatsModeReq) String() string {
 func (*SetGatewayIoStatsModeReq) ProtoMessage() {}
 
 func (x *SetGatewayIoStatsModeReq) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[52]
+	mi := &file_gateway_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3704,7 +3937,7 @@ func (x *SetGatewayIoStatsModeReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetGatewayIoStatsModeReq.ProtoReflect.Descriptor instead.
 func (*SetGatewayIoStatsModeReq) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{52}
+	return file_gateway_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *SetGatewayIoStatsModeReq) GetEnabled() bool {
@@ -3724,7 +3957,7 @@ type AnaGroupState struct {
 
 func (x *AnaGroupState) Reset() {
 	*x = AnaGroupState{}
-	mi := &file_gateway_proto_msgTypes[53]
+	mi := &file_gateway_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3736,7 +3969,7 @@ func (x *AnaGroupState) String() string {
 func (*AnaGroupState) ProtoMessage() {}
 
 func (x *AnaGroupState) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[53]
+	mi := &file_gateway_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3749,7 +3982,7 @@ func (x *AnaGroupState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnaGroupState.ProtoReflect.Descriptor instead.
 func (*AnaGroupState) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{53}
+	return file_gateway_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *AnaGroupState) GetGrpId() uint32 {
@@ -3776,7 +4009,7 @@ type NqnAnaStates struct {
 
 func (x *NqnAnaStates) Reset() {
 	*x = NqnAnaStates{}
-	mi := &file_gateway_proto_msgTypes[54]
+	mi := &file_gateway_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3788,7 +4021,7 @@ func (x *NqnAnaStates) String() string {
 func (*NqnAnaStates) ProtoMessage() {}
 
 func (x *NqnAnaStates) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[54]
+	mi := &file_gateway_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3801,7 +4034,7 @@ func (x *NqnAnaStates) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NqnAnaStates.ProtoReflect.Descriptor instead.
 func (*NqnAnaStates) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{54}
+	return file_gateway_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *NqnAnaStates) GetNqn() string {
@@ -3827,7 +4060,7 @@ type AnaInfo struct {
 
 func (x *AnaInfo) Reset() {
 	*x = AnaInfo{}
-	mi := &file_gateway_proto_msgTypes[55]
+	mi := &file_gateway_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3839,7 +4072,7 @@ func (x *AnaInfo) String() string {
 func (*AnaInfo) ProtoMessage() {}
 
 func (x *AnaInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[55]
+	mi := &file_gateway_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3852,7 +4085,7 @@ func (x *AnaInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnaInfo.ProtoReflect.Descriptor instead.
 func (*AnaInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{55}
+	return file_gateway_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *AnaInfo) GetStates() []*NqnAnaStates {
@@ -3872,7 +4105,7 @@ type ReqStatus struct {
 
 func (x *ReqStatus) Reset() {
 	*x = ReqStatus{}
-	mi := &file_gateway_proto_msgTypes[56]
+	mi := &file_gateway_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3884,7 +4117,7 @@ func (x *ReqStatus) String() string {
 func (*ReqStatus) ProtoMessage() {}
 
 func (x *ReqStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[56]
+	mi := &file_gateway_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3897,7 +4130,7 @@ func (x *ReqStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReqStatus.ProtoReflect.Descriptor instead.
 func (*ReqStatus) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{56}
+	return file_gateway_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *ReqStatus) GetStatus() int32 {
@@ -3925,7 +4158,7 @@ type SubsysStatus struct {
 
 func (x *SubsysStatus) Reset() {
 	*x = SubsysStatus{}
-	mi := &file_gateway_proto_msgTypes[57]
+	mi := &file_gateway_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3937,7 +4170,7 @@ func (x *SubsysStatus) String() string {
 func (*SubsysStatus) ProtoMessage() {}
 
 func (x *SubsysStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[57]
+	mi := &file_gateway_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3950,7 +4183,7 @@ func (x *SubsysStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubsysStatus.ProtoReflect.Descriptor instead.
 func (*SubsysStatus) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{57}
+	return file_gateway_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *SubsysStatus) GetStatus() int32 {
@@ -3985,7 +4218,7 @@ type NsidStatus struct {
 
 func (x *NsidStatus) Reset() {
 	*x = NsidStatus{}
-	mi := &file_gateway_proto_msgTypes[58]
+	mi := &file_gateway_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3997,7 +4230,7 @@ func (x *NsidStatus) String() string {
 func (*NsidStatus) ProtoMessage() {}
 
 func (x *NsidStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[58]
+	mi := &file_gateway_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4010,7 +4243,7 @@ func (x *NsidStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NsidStatus.ProtoReflect.Descriptor instead.
 func (*NsidStatus) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{58}
+	return file_gateway_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *NsidStatus) GetStatus() int32 {
@@ -4043,7 +4276,7 @@ type SubsystemsInfo struct {
 
 func (x *SubsystemsInfo) Reset() {
 	*x = SubsystemsInfo{}
-	mi := &file_gateway_proto_msgTypes[59]
+	mi := &file_gateway_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4055,7 +4288,7 @@ func (x *SubsystemsInfo) String() string {
 func (*SubsystemsInfo) ProtoMessage() {}
 
 func (x *SubsystemsInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[59]
+	mi := &file_gateway_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4068,7 +4301,7 @@ func (x *SubsystemsInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubsystemsInfo.ProtoReflect.Descriptor instead.
 func (*SubsystemsInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{59}
+	return file_gateway_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *SubsystemsInfo) GetSubsystems() []*Subsystem {
@@ -4094,13 +4327,14 @@ type Subsystem struct {
 	HasDhchapKey               *bool                  `protobuf:"varint,12,opt,name=has_dhchap_key,json=hasDhchapKey,proto3,oneof" json:"has_dhchap_key,omitempty"`
 	NetworkMask                []string               `protobuf:"bytes,13,rep,name=network_mask,json=networkMask,proto3" json:"network_mask,omitempty"`
 	UseGroupConfigNetworkMasks *bool                  `protobuf:"varint,14,opt,name=use_group_config_network_masks,json=useGroupConfigNetworkMasks,proto3,oneof" json:"use_group_config_network_masks,omitempty"`
+	Kv                         *bool                  `protobuf:"varint,15,opt,name=kv,proto3,oneof" json:"kv,omitempty"`
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
 
 func (x *Subsystem) Reset() {
 	*x = Subsystem{}
-	mi := &file_gateway_proto_msgTypes[60]
+	mi := &file_gateway_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4112,7 +4346,7 @@ func (x *Subsystem) String() string {
 func (*Subsystem) ProtoMessage() {}
 
 func (x *Subsystem) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[60]
+	mi := &file_gateway_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4125,7 +4359,7 @@ func (x *Subsystem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Subsystem.ProtoReflect.Descriptor instead.
 func (*Subsystem) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{60}
+	return file_gateway_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *Subsystem) GetNqn() string {
@@ -4226,6 +4460,13 @@ func (x *Subsystem) GetUseGroupConfigNetworkMasks() bool {
 	return false
 }
 
+func (x *Subsystem) GetKv() bool {
+	if x != nil && x.Kv != nil {
+		return *x.Kv
+	}
+	return false
+}
+
 type ListenAddress struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Trtype        string                 `protobuf:"bytes,1,opt,name=trtype,proto3" json:"trtype,omitempty"`
@@ -4240,7 +4481,7 @@ type ListenAddress struct {
 
 func (x *ListenAddress) Reset() {
 	*x = ListenAddress{}
-	mi := &file_gateway_proto_msgTypes[61]
+	mi := &file_gateway_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4252,7 +4493,7 @@ func (x *ListenAddress) String() string {
 func (*ListenAddress) ProtoMessage() {}
 
 func (x *ListenAddress) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[61]
+	mi := &file_gateway_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4265,7 +4506,7 @@ func (x *ListenAddress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListenAddress.ProtoReflect.Descriptor instead.
 func (*ListenAddress) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{61}
+	return file_gateway_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *ListenAddress) GetTrtype() string {
@@ -4322,13 +4563,14 @@ type Namespace struct {
 	AutoVisible        *bool                  `protobuf:"varint,8,opt,name=auto_visible,json=autoVisible,proto3,oneof" json:"auto_visible,omitempty"`
 	Hosts              []string               `protobuf:"bytes,9,rep,name=hosts,proto3" json:"hosts,omitempty"`
 	RadosNamespaceName *string                `protobuf:"bytes,10,opt,name=rados_namespace_name,json=radosNamespaceName,proto3,oneof" json:"rados_namespace_name,omitempty"`
+	Kv                 *bool                  `protobuf:"varint,11,opt,name=kv,proto3,oneof" json:"kv,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *Namespace) Reset() {
 	*x = Namespace{}
-	mi := &file_gateway_proto_msgTypes[62]
+	mi := &file_gateway_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4340,7 +4582,7 @@ func (x *Namespace) String() string {
 func (*Namespace) ProtoMessage() {}
 
 func (x *Namespace) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[62]
+	mi := &file_gateway_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4353,7 +4595,7 @@ func (x *Namespace) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Namespace.ProtoReflect.Descriptor instead.
 func (*Namespace) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{62}
+	return file_gateway_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *Namespace) GetNsid() uint32 {
@@ -4426,6 +4668,13 @@ func (x *Namespace) GetRadosNamespaceName() string {
 	return ""
 }
 
+func (x *Namespace) GetKv() bool {
+	if x != nil && x.Kv != nil {
+		return *x.Kv
+	}
+	return false
+}
+
 type SubsystemsInfoCli struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Status        int32                  `protobuf:"varint,1,opt,name=status,proto3" json:"status,omitempty"`
@@ -4437,7 +4686,7 @@ type SubsystemsInfoCli struct {
 
 func (x *SubsystemsInfoCli) Reset() {
 	*x = SubsystemsInfoCli{}
-	mi := &file_gateway_proto_msgTypes[63]
+	mi := &file_gateway_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4449,7 +4698,7 @@ func (x *SubsystemsInfoCli) String() string {
 func (*SubsystemsInfoCli) ProtoMessage() {}
 
 func (x *SubsystemsInfoCli) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[63]
+	mi := &file_gateway_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4462,7 +4711,7 @@ func (x *SubsystemsInfoCli) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubsystemsInfoCli.ProtoReflect.Descriptor instead.
 func (*SubsystemsInfoCli) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{63}
+	return file_gateway_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *SubsystemsInfoCli) GetStatus() int32 {
@@ -4502,13 +4751,14 @@ type SubsystemCli struct {
 	CreatedWithoutKey          *bool                  `protobuf:"varint,12,opt,name=created_without_key,json=createdWithoutKey,proto3,oneof" json:"created_without_key,omitempty"`
 	NetworkMask                []string               `protobuf:"bytes,13,rep,name=network_mask,json=networkMask,proto3" json:"network_mask,omitempty"`
 	UseGroupConfigNetworkMasks *bool                  `protobuf:"varint,14,opt,name=use_group_config_network_masks,json=useGroupConfigNetworkMasks,proto3,oneof" json:"use_group_config_network_masks,omitempty"`
+	Kv                         *bool                  `protobuf:"varint,15,opt,name=kv,proto3,oneof" json:"kv,omitempty"`
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
 
 func (x *SubsystemCli) Reset() {
 	*x = SubsystemCli{}
-	mi := &file_gateway_proto_msgTypes[64]
+	mi := &file_gateway_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4520,7 +4770,7 @@ func (x *SubsystemCli) String() string {
 func (*SubsystemCli) ProtoMessage() {}
 
 func (x *SubsystemCli) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[64]
+	mi := &file_gateway_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4533,7 +4783,7 @@ func (x *SubsystemCli) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubsystemCli.ProtoReflect.Descriptor instead.
 func (*SubsystemCli) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{64}
+	return file_gateway_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *SubsystemCli) GetNqn() string {
@@ -4634,6 +4884,13 @@ func (x *SubsystemCli) GetUseGroupConfigNetworkMasks() bool {
 	return false
 }
 
+func (x *SubsystemCli) GetKv() bool {
+	if x != nil && x.Kv != nil {
+		return *x.Kv
+	}
+	return false
+}
+
 type GatewayInfo struct {
 	state                     protoimpl.MessageState `protogen:"open.v1"`
 	CliVersion                string                 `protobuf:"bytes,1,opt,name=cli_version,json=cliVersion,proto3" json:"cli_version,omitempty"`
@@ -4665,7 +4922,7 @@ type GatewayInfo struct {
 
 func (x *GatewayInfo) Reset() {
 	*x = GatewayInfo{}
-	mi := &file_gateway_proto_msgTypes[65]
+	mi := &file_gateway_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4677,7 +4934,7 @@ func (x *GatewayInfo) String() string {
 func (*GatewayInfo) ProtoMessage() {}
 
 func (x *GatewayInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[65]
+	mi := &file_gateway_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4690,7 +4947,7 @@ func (x *GatewayInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GatewayInfo.ProtoReflect.Descriptor instead.
 func (*GatewayInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{65}
+	return file_gateway_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *GatewayInfo) GetCliVersion() string {
@@ -4865,7 +5122,7 @@ type CliVersion struct {
 
 func (x *CliVersion) Reset() {
 	*x = CliVersion{}
-	mi := &file_gateway_proto_msgTypes[66]
+	mi := &file_gateway_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4877,7 +5134,7 @@ func (x *CliVersion) String() string {
 func (*CliVersion) ProtoMessage() {}
 
 func (x *CliVersion) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[66]
+	mi := &file_gateway_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4890,7 +5147,7 @@ func (x *CliVersion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CliVersion.ProtoReflect.Descriptor instead.
 func (*CliVersion) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{66}
+	return file_gateway_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *CliVersion) GetStatus() int32 {
@@ -4925,7 +5182,7 @@ type GwVersion struct {
 
 func (x *GwVersion) Reset() {
 	*x = GwVersion{}
-	mi := &file_gateway_proto_msgTypes[67]
+	mi := &file_gateway_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4937,7 +5194,7 @@ func (x *GwVersion) String() string {
 func (*GwVersion) ProtoMessage() {}
 
 func (x *GwVersion) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[67]
+	mi := &file_gateway_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4950,7 +5207,7 @@ func (x *GwVersion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GwVersion.ProtoReflect.Descriptor instead.
 func (*GwVersion) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{67}
+	return file_gateway_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *GwVersion) GetStatus() int32 {
@@ -4983,7 +5240,7 @@ type PollGroupTransportInfo struct {
 
 func (x *PollGroupTransportInfo) Reset() {
 	*x = PollGroupTransportInfo{}
-	mi := &file_gateway_proto_msgTypes[68]
+	mi := &file_gateway_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4995,7 +5252,7 @@ func (x *PollGroupTransportInfo) String() string {
 func (*PollGroupTransportInfo) ProtoMessage() {}
 
 func (x *PollGroupTransportInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[68]
+	mi := &file_gateway_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5008,7 +5265,7 @@ func (x *PollGroupTransportInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PollGroupTransportInfo.ProtoReflect.Descriptor instead.
 func (*PollGroupTransportInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{68}
+	return file_gateway_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *PollGroupTransportInfo) GetTrtype() string {
@@ -5034,7 +5291,7 @@ type PollGroupInfo struct {
 
 func (x *PollGroupInfo) Reset() {
 	*x = PollGroupInfo{}
-	mi := &file_gateway_proto_msgTypes[69]
+	mi := &file_gateway_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5046,7 +5303,7 @@ func (x *PollGroupInfo) String() string {
 func (*PollGroupInfo) ProtoMessage() {}
 
 func (x *PollGroupInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[69]
+	mi := &file_gateway_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5059,7 +5316,7 @@ func (x *PollGroupInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PollGroupInfo.ProtoReflect.Descriptor instead.
 func (*PollGroupInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{69}
+	return file_gateway_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *PollGroupInfo) GetName() string {
@@ -5130,7 +5387,7 @@ type GatewayStatsInfo struct {
 
 func (x *GatewayStatsInfo) Reset() {
 	*x = GatewayStatsInfo{}
-	mi := &file_gateway_proto_msgTypes[70]
+	mi := &file_gateway_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5142,7 +5399,7 @@ func (x *GatewayStatsInfo) String() string {
 func (*GatewayStatsInfo) ProtoMessage() {}
 
 func (x *GatewayStatsInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[70]
+	mi := &file_gateway_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5155,7 +5412,7 @@ func (x *GatewayStatsInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GatewayStatsInfo.ProtoReflect.Descriptor instead.
 func (*GatewayStatsInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{70}
+	return file_gateway_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *GatewayStatsInfo) GetStatus() int32 {
@@ -5198,7 +5455,7 @@ type ThreadStatsInfo struct {
 
 func (x *ThreadStatsInfo) Reset() {
 	*x = ThreadStatsInfo{}
-	mi := &file_gateway_proto_msgTypes[71]
+	mi := &file_gateway_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5210,7 +5467,7 @@ func (x *ThreadStatsInfo) String() string {
 func (*ThreadStatsInfo) ProtoMessage() {}
 
 func (x *ThreadStatsInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[71]
+	mi := &file_gateway_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5223,7 +5480,7 @@ func (x *ThreadStatsInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ThreadStatsInfo.ProtoReflect.Descriptor instead.
 func (*ThreadStatsInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{71}
+	return file_gateway_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *ThreadStatsInfo) GetStatus() int32 {
@@ -5265,7 +5522,7 @@ type SpdkThreadInfo struct {
 
 func (x *SpdkThreadInfo) Reset() {
 	*x = SpdkThreadInfo{}
-	mi := &file_gateway_proto_msgTypes[72]
+	mi := &file_gateway_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5277,7 +5534,7 @@ func (x *SpdkThreadInfo) String() string {
 func (*SpdkThreadInfo) ProtoMessage() {}
 
 func (x *SpdkThreadInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[72]
+	mi := &file_gateway_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5290,7 +5547,7 @@ func (x *SpdkThreadInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpdkThreadInfo.ProtoReflect.Descriptor instead.
 func (*SpdkThreadInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{72}
+	return file_gateway_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *SpdkThreadInfo) GetName() string {
@@ -5330,7 +5587,7 @@ type ListenerInfo struct {
 
 func (x *ListenerInfo) Reset() {
 	*x = ListenerInfo{}
-	mi := &file_gateway_proto_msgTypes[73]
+	mi := &file_gateway_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5342,7 +5599,7 @@ func (x *ListenerInfo) String() string {
 func (*ListenerInfo) ProtoMessage() {}
 
 func (x *ListenerInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[73]
+	mi := &file_gateway_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5355,7 +5612,7 @@ func (x *ListenerInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListenerInfo.ProtoReflect.Descriptor instead.
 func (*ListenerInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{73}
+	return file_gateway_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *ListenerInfo) GetHostName() string {
@@ -5425,7 +5682,7 @@ type ListenersInfo struct {
 
 func (x *ListenersInfo) Reset() {
 	*x = ListenersInfo{}
-	mi := &file_gateway_proto_msgTypes[74]
+	mi := &file_gateway_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5437,7 +5694,7 @@ func (x *ListenersInfo) String() string {
 func (*ListenersInfo) ProtoMessage() {}
 
 func (x *ListenersInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[74]
+	mi := &file_gateway_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5450,7 +5707,7 @@ func (x *ListenersInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListenersInfo.ProtoReflect.Descriptor instead.
 func (*ListenersInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{74}
+	return file_gateway_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *ListenersInfo) GetStatus() int32 {
@@ -5484,7 +5741,7 @@ type GatewayListenerInfo struct {
 
 func (x *GatewayListenerInfo) Reset() {
 	*x = GatewayListenerInfo{}
-	mi := &file_gateway_proto_msgTypes[75]
+	mi := &file_gateway_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5496,7 +5753,7 @@ func (x *GatewayListenerInfo) String() string {
 func (*GatewayListenerInfo) ProtoMessage() {}
 
 func (x *GatewayListenerInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[75]
+	mi := &file_gateway_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5509,7 +5766,7 @@ func (x *GatewayListenerInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GatewayListenerInfo.ProtoReflect.Descriptor instead.
 func (*GatewayListenerInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{75}
+	return file_gateway_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *GatewayListenerInfo) GetListener() *ListenerInfo {
@@ -5537,7 +5794,7 @@ type GatewayListenersInfo struct {
 
 func (x *GatewayListenersInfo) Reset() {
 	*x = GatewayListenersInfo{}
-	mi := &file_gateway_proto_msgTypes[76]
+	mi := &file_gateway_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5549,7 +5806,7 @@ func (x *GatewayListenersInfo) String() string {
 func (*GatewayListenersInfo) ProtoMessage() {}
 
 func (x *GatewayListenersInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[76]
+	mi := &file_gateway_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5562,7 +5819,7 @@ func (x *GatewayListenersInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GatewayListenersInfo.ProtoReflect.Descriptor instead.
 func (*GatewayListenersInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{76}
+	return file_gateway_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *GatewayListenersInfo) GetStatus() int32 {
@@ -5599,7 +5856,7 @@ type Host struct {
 
 func (x *Host) Reset() {
 	*x = Host{}
-	mi := &file_gateway_proto_msgTypes[77]
+	mi := &file_gateway_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5611,7 +5868,7 @@ func (x *Host) String() string {
 func (*Host) ProtoMessage() {}
 
 func (x *Host) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[77]
+	mi := &file_gateway_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5624,7 +5881,7 @@ func (x *Host) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Host.ProtoReflect.Descriptor instead.
 func (*Host) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{77}
+	return file_gateway_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *Host) GetNqn() string {
@@ -5673,7 +5930,7 @@ type LatencyStats struct {
 
 func (x *LatencyStats) Reset() {
 	*x = LatencyStats{}
-	mi := &file_gateway_proto_msgTypes[78]
+	mi := &file_gateway_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5685,7 +5942,7 @@ func (x *LatencyStats) String() string {
 func (*LatencyStats) ProtoMessage() {}
 
 func (x *LatencyStats) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[78]
+	mi := &file_gateway_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5698,7 +5955,7 @@ func (x *LatencyStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LatencyStats.ProtoReflect.Descriptor instead.
 func (*LatencyStats) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{78}
+	return file_gateway_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *LatencyStats) GetMin() uint64 {
@@ -5735,7 +5992,7 @@ type LatencyGroup struct {
 
 func (x *LatencyGroup) Reset() {
 	*x = LatencyGroup{}
-	mi := &file_gateway_proto_msgTypes[79]
+	mi := &file_gateway_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5747,7 +6004,7 @@ func (x *LatencyGroup) String() string {
 func (*LatencyGroup) ProtoMessage() {}
 
 func (x *LatencyGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[79]
+	mi := &file_gateway_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5760,7 +6017,7 @@ func (x *LatencyGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LatencyGroup.ProtoReflect.Descriptor instead.
 func (*LatencyGroup) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{79}
+	return file_gateway_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *LatencyGroup) GetIoCount() uint64 {
@@ -5809,7 +6066,7 @@ type BucketInfo struct {
 
 func (x *BucketInfo) Reset() {
 	*x = BucketInfo{}
-	mi := &file_gateway_proto_msgTypes[80]
+	mi := &file_gateway_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5821,7 +6078,7 @@ func (x *BucketInfo) String() string {
 func (*BucketInfo) ProtoMessage() {}
 
 func (x *BucketInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[80]
+	mi := &file_gateway_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5834,7 +6091,7 @@ func (x *BucketInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BucketInfo.ProtoReflect.Descriptor instead.
 func (*BucketInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{80}
+	return file_gateway_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *BucketInfo) GetSize() uint32 {
@@ -5872,7 +6129,7 @@ type ConnectionIoStatistics struct {
 
 func (x *ConnectionIoStatistics) Reset() {
 	*x = ConnectionIoStatistics{}
-	mi := &file_gateway_proto_msgTypes[81]
+	mi := &file_gateway_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5884,7 +6141,7 @@ func (x *ConnectionIoStatistics) String() string {
 func (*ConnectionIoStatistics) ProtoMessage() {}
 
 func (x *ConnectionIoStatistics) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[81]
+	mi := &file_gateway_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5897,7 +6154,7 @@ func (x *ConnectionIoStatistics) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectionIoStatistics.ProtoReflect.Descriptor instead.
 func (*ConnectionIoStatistics) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{81}
+	return file_gateway_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *ConnectionIoStatistics) GetStatus() int32 {
@@ -5954,7 +6211,7 @@ type StatisticsEntry struct {
 
 func (x *StatisticsEntry) Reset() {
 	*x = StatisticsEntry{}
-	mi := &file_gateway_proto_msgTypes[82]
+	mi := &file_gateway_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5966,7 +6223,7 @@ func (x *StatisticsEntry) String() string {
 func (*StatisticsEntry) ProtoMessage() {}
 
 func (x *StatisticsEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[82]
+	mi := &file_gateway_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5979,7 +6236,7 @@ func (x *StatisticsEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StatisticsEntry.ProtoReflect.Descriptor instead.
 func (*StatisticsEntry) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{82}
+	return file_gateway_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *StatisticsEntry) GetSubsystemNqn() string {
@@ -6022,7 +6279,7 @@ type ConnectionExtendedIoStatistics struct {
 
 func (x *ConnectionExtendedIoStatistics) Reset() {
 	*x = ConnectionExtendedIoStatistics{}
-	mi := &file_gateway_proto_msgTypes[83]
+	mi := &file_gateway_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6034,7 +6291,7 @@ func (x *ConnectionExtendedIoStatistics) String() string {
 func (*ConnectionExtendedIoStatistics) ProtoMessage() {}
 
 func (x *ConnectionExtendedIoStatistics) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[83]
+	mi := &file_gateway_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6047,7 +6304,7 @@ func (x *ConnectionExtendedIoStatistics) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectionExtendedIoStatistics.ProtoReflect.Descriptor instead.
 func (*ConnectionExtendedIoStatistics) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{83}
+	return file_gateway_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *ConnectionExtendedIoStatistics) GetStatus() int32 {
@@ -6091,7 +6348,7 @@ type HostsInfo struct {
 
 func (x *HostsInfo) Reset() {
 	*x = HostsInfo{}
-	mi := &file_gateway_proto_msgTypes[84]
+	mi := &file_gateway_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6103,7 +6360,7 @@ func (x *HostsInfo) String() string {
 func (*HostsInfo) ProtoMessage() {}
 
 func (x *HostsInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[84]
+	mi := &file_gateway_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6116,7 +6373,7 @@ func (x *HostsInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HostsInfo.ProtoReflect.Descriptor instead.
 func (*HostsInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{84}
+	return file_gateway_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *HostsInfo) GetStatus() int32 {
@@ -6177,7 +6434,7 @@ type Connection struct {
 
 func (x *Connection) Reset() {
 	*x = Connection{}
-	mi := &file_gateway_proto_msgTypes[85]
+	mi := &file_gateway_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6189,7 +6446,7 @@ func (x *Connection) String() string {
 func (*Connection) ProtoMessage() {}
 
 func (x *Connection) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[85]
+	mi := &file_gateway_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6202,7 +6459,7 @@ func (x *Connection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Connection.ProtoReflect.Descriptor instead.
 func (*Connection) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{85}
+	return file_gateway_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *Connection) GetNqn() string {
@@ -6322,7 +6579,7 @@ type ConnectionsInfo struct {
 
 func (x *ConnectionsInfo) Reset() {
 	*x = ConnectionsInfo{}
-	mi := &file_gateway_proto_msgTypes[86]
+	mi := &file_gateway_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6334,7 +6591,7 @@ func (x *ConnectionsInfo) String() string {
 func (*ConnectionsInfo) ProtoMessage() {}
 
 func (x *ConnectionsInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[86]
+	mi := &file_gateway_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6347,7 +6604,7 @@ func (x *ConnectionsInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectionsInfo.ProtoReflect.Descriptor instead.
 func (*ConnectionsInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{86}
+	return file_gateway_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *ConnectionsInfo) GetStatus() int32 {
@@ -6376,6 +6633,58 @@ func (x *ConnectionsInfo) GetConnections() []*Connection {
 		return x.Connections
 	}
 	return nil
+}
+
+type AllowlistEntry struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OpId          uint32                 `protobuf:"varint,1,opt,name=op_id,json=opId,proto3" json:"op_id,omitempty"`
+	Binding       *string                `protobuf:"bytes,2,opt,name=binding,proto3,oneof" json:"binding,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AllowlistEntry) Reset() {
+	*x = AllowlistEntry{}
+	mi := &file_gateway_proto_msgTypes[89]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AllowlistEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AllowlistEntry) ProtoMessage() {}
+
+func (x *AllowlistEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_gateway_proto_msgTypes[89]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AllowlistEntry.ProtoReflect.Descriptor instead.
+func (*AllowlistEntry) Descriptor() ([]byte, []int) {
+	return file_gateway_proto_rawDescGZIP(), []int{89}
+}
+
+func (x *AllowlistEntry) GetOpId() uint32 {
+	if x != nil {
+		return x.OpId
+	}
+	return 0
+}
+
+func (x *AllowlistEntry) GetBinding() string {
+	if x != nil && x.Binding != nil {
+		return *x.Binding
+	}
+	return ""
 }
 
 type NamespaceCli struct {
@@ -6408,13 +6717,15 @@ type NamespaceCli struct {
 	Degraded                     *bool                  `protobuf:"varint,27,opt,name=degraded,proto3,oneof" json:"degraded,omitempty"`
 	Pinned                       *bool                  `protobuf:"varint,28,opt,name=pinned,proto3,oneof" json:"pinned,omitempty"`
 	IgnoreUnmapForEncrypted      *bool                  `protobuf:"varint,29,opt,name=ignore_unmap_for_encrypted,json=ignoreUnmapForEncrypted,proto3,oneof" json:"ignore_unmap_for_encrypted,omitempty"`
+	Kv                           *bool                  `protobuf:"varint,30,opt,name=kv,proto3,oneof" json:"kv,omitempty"`
+	Allowlist                    []*AllowlistEntry      `protobuf:"bytes,31,rep,name=allowlist,proto3" json:"allowlist,omitempty"`
 	unknownFields                protoimpl.UnknownFields
 	sizeCache                    protoimpl.SizeCache
 }
 
 func (x *NamespaceCli) Reset() {
 	*x = NamespaceCli{}
-	mi := &file_gateway_proto_msgTypes[87]
+	mi := &file_gateway_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6426,7 +6737,7 @@ func (x *NamespaceCli) String() string {
 func (*NamespaceCli) ProtoMessage() {}
 
 func (x *NamespaceCli) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[87]
+	mi := &file_gateway_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6439,7 +6750,7 @@ func (x *NamespaceCli) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespaceCli.ProtoReflect.Descriptor instead.
 func (*NamespaceCli) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{87}
+	return file_gateway_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *NamespaceCli) GetNsid() uint32 {
@@ -6638,6 +6949,20 @@ func (x *NamespaceCli) GetIgnoreUnmapForEncrypted() bool {
 	return false
 }
 
+func (x *NamespaceCli) GetKv() bool {
+	if x != nil && x.Kv != nil {
+		return *x.Kv
+	}
+	return false
+}
+
+func (x *NamespaceCli) GetAllowlist() []*AllowlistEntry {
+	if x != nil {
+		return x.Allowlist
+	}
+	return nil
+}
+
 type NamespacesInfo struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Status        int32                  `protobuf:"varint,1,opt,name=status,proto3" json:"status,omitempty"`
@@ -6650,7 +6975,7 @@ type NamespacesInfo struct {
 
 func (x *NamespacesInfo) Reset() {
 	*x = NamespacesInfo{}
-	mi := &file_gateway_proto_msgTypes[88]
+	mi := &file_gateway_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6662,7 +6987,7 @@ func (x *NamespacesInfo) String() string {
 func (*NamespacesInfo) ProtoMessage() {}
 
 func (x *NamespacesInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[88]
+	mi := &file_gateway_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6675,7 +7000,7 @@ func (x *NamespacesInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespacesInfo.ProtoReflect.Descriptor instead.
 func (*NamespacesInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{88}
+	return file_gateway_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *NamespacesInfo) GetStatus() int32 {
@@ -6716,7 +7041,7 @@ type NamespaceIoError struct {
 
 func (x *NamespaceIoError) Reset() {
 	*x = NamespaceIoError{}
-	mi := &file_gateway_proto_msgTypes[89]
+	mi := &file_gateway_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6728,7 +7053,7 @@ func (x *NamespaceIoError) String() string {
 func (*NamespaceIoError) ProtoMessage() {}
 
 func (x *NamespaceIoError) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[89]
+	mi := &file_gateway_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6741,7 +7066,7 @@ func (x *NamespaceIoError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespaceIoError.ProtoReflect.Descriptor instead.
 func (*NamespaceIoError) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{89}
+	return file_gateway_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *NamespaceIoError) GetName() string {
@@ -6771,7 +7096,7 @@ type ListNamespacesIoStatsInfo struct {
 
 func (x *ListNamespacesIoStatsInfo) Reset() {
 	*x = ListNamespacesIoStatsInfo{}
-	mi := &file_gateway_proto_msgTypes[90]
+	mi := &file_gateway_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6783,7 +7108,7 @@ func (x *ListNamespacesIoStatsInfo) String() string {
 func (*ListNamespacesIoStatsInfo) ProtoMessage() {}
 
 func (x *ListNamespacesIoStatsInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[90]
+	mi := &file_gateway_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6796,7 +7121,7 @@ func (x *ListNamespacesIoStatsInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListNamespacesIoStatsInfo.ProtoReflect.Descriptor instead.
 func (*ListNamespacesIoStatsInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{90}
+	return file_gateway_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *ListNamespacesIoStatsInfo) GetStatus() int32 {
@@ -6864,7 +7189,7 @@ type BdevIoStatsInfo struct {
 
 func (x *BdevIoStatsInfo) Reset() {
 	*x = BdevIoStatsInfo{}
-	mi := &file_gateway_proto_msgTypes[91]
+	mi := &file_gateway_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6876,7 +7201,7 @@ func (x *BdevIoStatsInfo) String() string {
 func (*BdevIoStatsInfo) ProtoMessage() {}
 
 func (x *BdevIoStatsInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[91]
+	mi := &file_gateway_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6889,7 +7214,7 @@ func (x *BdevIoStatsInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BdevIoStatsInfo.ProtoReflect.Descriptor instead.
 func (*BdevIoStatsInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{91}
+	return file_gateway_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *BdevIoStatsInfo) GetBdevName() string {
@@ -7081,7 +7406,7 @@ type NamespaceIoStatsInfo struct {
 
 func (x *NamespaceIoStatsInfo) Reset() {
 	*x = NamespaceIoStatsInfo{}
-	mi := &file_gateway_proto_msgTypes[92]
+	mi := &file_gateway_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7093,7 +7418,7 @@ func (x *NamespaceIoStatsInfo) String() string {
 func (*NamespaceIoStatsInfo) ProtoMessage() {}
 
 func (x *NamespaceIoStatsInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[92]
+	mi := &file_gateway_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7106,7 +7431,7 @@ func (x *NamespaceIoStatsInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespaceIoStatsInfo.ProtoReflect.Descriptor instead.
 func (*NamespaceIoStatsInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{92}
+	return file_gateway_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *NamespaceIoStatsInfo) GetStatus() int32 {
@@ -7308,7 +7633,7 @@ type SpdkLogFlagInfo struct {
 
 func (x *SpdkLogFlagInfo) Reset() {
 	*x = SpdkLogFlagInfo{}
-	mi := &file_gateway_proto_msgTypes[93]
+	mi := &file_gateway_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7320,7 +7645,7 @@ func (x *SpdkLogFlagInfo) String() string {
 func (*SpdkLogFlagInfo) ProtoMessage() {}
 
 func (x *SpdkLogFlagInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[93]
+	mi := &file_gateway_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7333,7 +7658,7 @@ func (x *SpdkLogFlagInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpdkLogFlagInfo.ProtoReflect.Descriptor instead.
 func (*SpdkLogFlagInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{93}
+	return file_gateway_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *SpdkLogFlagInfo) GetName() string {
@@ -7363,7 +7688,7 @@ type SpdkNvmfLogFlagsAndLevelInfo struct {
 
 func (x *SpdkNvmfLogFlagsAndLevelInfo) Reset() {
 	*x = SpdkNvmfLogFlagsAndLevelInfo{}
-	mi := &file_gateway_proto_msgTypes[94]
+	mi := &file_gateway_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7375,7 +7700,7 @@ func (x *SpdkNvmfLogFlagsAndLevelInfo) String() string {
 func (*SpdkNvmfLogFlagsAndLevelInfo) ProtoMessage() {}
 
 func (x *SpdkNvmfLogFlagsAndLevelInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[94]
+	mi := &file_gateway_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7388,7 +7713,7 @@ func (x *SpdkNvmfLogFlagsAndLevelInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpdkNvmfLogFlagsAndLevelInfo.ProtoReflect.Descriptor instead.
 func (*SpdkNvmfLogFlagsAndLevelInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{94}
+	return file_gateway_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *SpdkNvmfLogFlagsAndLevelInfo) GetStatus() int32 {
@@ -7437,7 +7762,7 @@ type GatewayLogLevelInfo struct {
 
 func (x *GatewayLogLevelInfo) Reset() {
 	*x = GatewayLogLevelInfo{}
-	mi := &file_gateway_proto_msgTypes[95]
+	mi := &file_gateway_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7449,7 +7774,7 @@ func (x *GatewayLogLevelInfo) String() string {
 func (*GatewayLogLevelInfo) ProtoMessage() {}
 
 func (x *GatewayLogLevelInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[95]
+	mi := &file_gateway_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7462,7 +7787,7 @@ func (x *GatewayLogLevelInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GatewayLogLevelInfo.ProtoReflect.Descriptor instead.
 func (*GatewayLogLevelInfo) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{95}
+	return file_gateway_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *GatewayLogLevelInfo) GetStatus() int32 {
@@ -7496,7 +7821,7 @@ type EncryptionEntry struct {
 
 func (x *EncryptionEntry) Reset() {
 	*x = EncryptionEntry{}
-	mi := &file_gateway_proto_msgTypes[96]
+	mi := &file_gateway_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7508,7 +7833,7 @@ func (x *EncryptionEntry) String() string {
 func (*EncryptionEntry) ProtoMessage() {}
 
 func (x *EncryptionEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_gateway_proto_msgTypes[96]
+	mi := &file_gateway_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7521,7 +7846,7 @@ func (x *EncryptionEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EncryptionEntry.ProtoReflect.Descriptor instead.
 func (*EncryptionEntry) Descriptor() ([]byte, []int) {
-	return file_gateway_proto_rawDescGZIP(), []int{96}
+	return file_gateway_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *EncryptionEntry) GetFormat() EncryptionFormat {
@@ -7581,7 +7906,25 @@ const file_gateway_proto_rawDesc = "" +
 	"\x13_rbd_data_pool_nameB\v\n" +
 	"\t_locationB\x17\n" +
 	"\x15_rados_namespace_nameB\x17\n" +
-	"\x15_encryption_algorithm\"\xa6\x01\n" +
+	"\x15_encryption_algorithm\"\xc4\x03\n" +
+	"\x14namespace_add_kv_req\x12\x1b\n" +
+	"\tpool_name\x18\x01 \x01(\tR\bpoolName\x12#\n" +
+	"\rsubsystem_nqn\x18\x03 \x01(\tR\fsubsystemNqn\x12\x17\n" +
+	"\x04nsid\x18\x04 \x01(\rH\x00R\x04nsid\x88\x01\x01\x12\x17\n" +
+	"\x04uuid\x18\x05 \x01(\tH\x01R\x04uuid\x88\x01\x01\x12\x1f\n" +
+	"\banagrpid\x18\x06 \x01(\x05H\x02R\banagrpid\x88\x01\x01\x12+\n" +
+	"\x0fno_auto_visible\x18\a \x01(\bH\x03R\rnoAutoVisible\x88\x01\x01\x12\x1f\n" +
+	"\blocation\x18\b \x01(\tH\x04R\blocation\x88\x01\x01\x125\n" +
+	"\x14rados_namespace_name\x18\t \x01(\tH\x05R\x12radosNamespaceName\x88\x01\x01\x12'\n" +
+	"\rmax_value_len\x18\n" +
+	" \x01(\rH\x06R\vmaxValueLen\x88\x01\x01B\a\n" +
+	"\x05_nsidB\a\n" +
+	"\x05_uuidB\v\n" +
+	"\t_anagrpidB\x12\n" +
+	"\x10_no_auto_visibleB\v\n" +
+	"\t_locationB\x17\n" +
+	"\x15_rados_namespace_nameB\x10\n" +
+	"\x0e_max_value_len\"\xa6\x01\n" +
 	"\x14namespace_resize_req\x12#\n" +
 	"\rsubsystem_nqn\x18\x01 \x01(\tR\fsubsystemNqn\x12\x12\n" +
 	"\x04nsid\x18\x02 \x01(\rR\x04nsid\x12(\n" +
@@ -7662,7 +8005,11 @@ const file_gateway_proto_rawDesc = "" +
 	"\bhost_nqn\x18\x03 \x01(\tR\ahostNqn\"N\n" +
 	"\x13namespace_unpin_req\x12#\n" +
 	"\rsubsystem_nqn\x18\x01 \x01(\tR\fsubsystemNqn\x12\x12\n" +
-	"\x04nsid\x18\x02 \x01(\rR\x04nsid\"\x95\x05\n" +
+	"\x04nsid\x18\x02 \x01(\rR\x04nsid\"|\n" +
+	"#namespace_set_kv_exec_allowlist_req\x12#\n" +
+	"\rsubsystem_nqn\x18\x01 \x01(\tR\fsubsystemNqn\x12\x12\n" +
+	"\x04nsid\x18\x02 \x01(\rR\x04nsid\x12\x1c\n" +
+	"\tallowlist\x18\x03 \x03(\tR\tallowlist\"\xb1\x05\n" +
 	"\x14create_subsystem_req\x12#\n" +
 	"\rsubsystem_nqn\x18\x01 \x01(\tR\fsubsystemNqn\x12#\n" +
 	"\rserial_number\x18\x02 \x01(\tR\fserialNumber\x12*\n" +
@@ -7678,7 +8025,8 @@ const file_gateway_proto_rawDesc = "" +
 	" \x01(\rH\x05R\x04port\x88\x01\x01\x12\"\n" +
 	"\n" +
 	"model_name\x18\v \x01(\tH\x06R\tmodelName\x88\x01\x01\x12G\n" +
-	"\x1euse_group_config_network_masks\x18\f \x01(\bH\aR\x1auseGroupConfigNetworkMasks\x88\x01\x01B\x11\n" +
+	"\x1euse_group_config_network_masks\x18\f \x01(\bH\aR\x1auseGroupConfigNetworkMasks\x88\x01\x01\x12\x13\n" +
+	"\x02kv\x18\r \x01(\bH\bR\x02kv\x88\x01\x01B\x11\n" +
 	"\x0f_max_namespacesB\x12\n" +
 	"\x10_no_group_appendB\r\n" +
 	"\v_dhchap_keyB\x10\n" +
@@ -7686,7 +8034,8 @@ const file_gateway_proto_rawDesc = "" +
 	"\x11_secure_listenersB\a\n" +
 	"\x05_portB\r\n" +
 	"\v_model_nameB!\n" +
-	"\x1f_use_group_config_network_masks\"\x8f\x01\n" +
+	"\x1f_use_group_config_network_masksB\x05\n" +
+	"\x03_kv\"\x8f\x01\n" +
 	"\x14delete_subsystem_req\x12#\n" +
 	"\rsubsystem_nqn\x18\x01 \x01(\tR\fsubsystemNqn\x12\x19\n" +
 	"\x05force\x18\x02 \x01(\bH\x00R\x05force\x88\x01\x01\x12\x1f\n" +
@@ -7751,13 +8100,15 @@ const file_gateway_proto_rawDesc = "" +
 	"\x1akmip_server_endpoints_info\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\x05R\x06status\x12#\n" +
 	"\rerror_message\x18\x02 \x01(\tR\ferrorMessage\x127\n" +
-	"\tendpoints\x18\x03 \x03(\v2\x19.kmip_server_endpoint_cliR\tendpoints\"w\n" +
+	"\tendpoints\x18\x03 \x03(\v2\x19.kmip_server_endpoint_cliR\tendpoints\"\xc6\x01\n" +
 	"\x13list_namespaces_req\x12\x1c\n" +
 	"\tsubsystem\x18\x01 \x01(\tR\tsubsystem\x12\x17\n" +
 	"\x04nsid\x18\x02 \x01(\rH\x00R\x04nsid\x88\x01\x01\x12\x17\n" +
-	"\x04uuid\x18\x03 \x01(\tH\x01R\x04uuid\x88\x01\x01B\a\n" +
+	"\x04uuid\x18\x03 \x01(\tH\x01R\x04uuid\x88\x01\x01\x12:\n" +
+	"\x0enamespace_type\x18\x04 \x01(\x0e2\x0e.NamespaceTypeH\x02R\rnamespaceType\x88\x01\x01B\a\n" +
 	"\x05_nsidB\a\n" +
-	"\x05_uuid\"\xa9\x03\n" +
+	"\x05_uuidB\x11\n" +
+	"\x0f_namespace_type\"\xa9\x03\n" +
 	"\fadd_host_req\x12#\n" +
 	"\rsubsystem_nqn\x18\x01 \x01(\tR\fsubsystemNqn\x12\x19\n" +
 	"\bhost_nqn\x18\x02 \x01(\tR\ahostNqn\x12\x15\n" +
@@ -7900,7 +8251,7 @@ const file_gateway_proto_rawDesc = "" +
 	"\n" +
 	"subsystems\x18\x01 \x03(\v2\n" +
 	".subsystemR\n" +
-	"subsystems\"\xc9\x05\n" +
+	"subsystems\"\xe5\x05\n" +
 	"\tsubsystem\x12\x10\n" +
 	"\x03nqn\x18\x01 \x01(\tR\x03nqn\x12\x18\n" +
 	"\asubtype\x18\x02 \x01(\tR\asubtype\x12:\n" +
@@ -7921,14 +8272,16 @@ const file_gateway_proto_rawDesc = "" +
 	"namespaces\x12)\n" +
 	"\x0ehas_dhchap_key\x18\f \x01(\bH\x05R\fhasDhchapKey\x88\x01\x01\x12!\n" +
 	"\fnetwork_mask\x18\r \x03(\tR\vnetworkMask\x12G\n" +
-	"\x1euse_group_config_network_masks\x18\x0e \x01(\bH\x06R\x1auseGroupConfigNetworkMasks\x88\x01\x01B\x10\n" +
+	"\x1euse_group_config_network_masks\x18\x0e \x01(\bH\x06R\x1auseGroupConfigNetworkMasks\x88\x01\x01\x12\x13\n" +
+	"\x02kv\x18\x0f \x01(\bH\aR\x02kv\x88\x01\x01B\x10\n" +
 	"\x0e_serial_numberB\x0f\n" +
 	"\r_model_numberB\x11\n" +
 	"\x0f_max_namespacesB\r\n" +
 	"\v_min_cntlidB\r\n" +
 	"\v_max_cntlidB\x11\n" +
 	"\x0f_has_dhchap_keyB!\n" +
-	"\x1f_use_group_config_network_masks\"\xcb\x01\n" +
+	"\x1f_use_group_config_network_masksB\x05\n" +
+	"\x03_kv\"\xcb\x01\n" +
 	"\x0elisten_address\x12\x16\n" +
 	"\x06trtype\x18\x01 \x01(\tR\x06trtype\x12\x16\n" +
 	"\x06adrfam\x18\x02 \x01(\tR\x06adrfam\x12\x16\n" +
@@ -7938,7 +8291,7 @@ const file_gateway_proto_rawDesc = "" +
 	"\x06secure\x18\x06 \x01(\bH\x01R\x06secure\x88\x01\x01B\f\n" +
 	"\n" +
 	"_transportB\t\n" +
-	"\a_secure\"\x9c\x03\n" +
+	"\a_secure\"\xb8\x03\n" +
 	"\tnamespace\x12\x12\n" +
 	"\x04nsid\x18\x01 \x01(\rR\x04nsid\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -7950,7 +8303,8 @@ const file_gateway_proto_rawDesc = "" +
 	"\fauto_visible\x18\b \x01(\bH\x05R\vautoVisible\x88\x01\x01\x12\x14\n" +
 	"\x05hosts\x18\t \x03(\tR\x05hosts\x125\n" +
 	"\x14rados_namespace_name\x18\n" +
-	" \x01(\tH\x06R\x12radosNamespaceName\x88\x01\x01B\f\n" +
+	" \x01(\tH\x06R\x12radosNamespaceName\x88\x01\x01\x12\x13\n" +
+	"\x02kv\x18\v \x01(\bH\aR\x02kv\x88\x01\x01B\f\n" +
 	"\n" +
 	"_bdev_nameB\b\n" +
 	"\x06_nguidB\a\n" +
@@ -7958,13 +8312,14 @@ const file_gateway_proto_rawDesc = "" +
 	"\t_anagrpidB\b\n" +
 	"\x06_nonceB\x0f\n" +
 	"\r_auto_visibleB\x17\n" +
-	"\x15_rados_namespace_name\"\x82\x01\n" +
+	"\x15_rados_namespace_nameB\x05\n" +
+	"\x03_kv\"\x82\x01\n" +
 	"\x13subsystems_info_cli\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\x05R\x06status\x12#\n" +
 	"\rerror_message\x18\x02 \x01(\tR\ferrorMessage\x12.\n" +
 	"\n" +
 	"subsystems\x18\x03 \x03(\v2\x0e.subsystem_cliR\n" +
-	"subsystems\"\x86\x05\n" +
+	"subsystems\"\xa2\x05\n" +
 	"\rsubsystem_cli\x12\x10\n" +
 	"\x03nqn\x18\x01 \x01(\tR\x03nqn\x12\x1b\n" +
 	"\tenable_ha\x18\x02 \x01(\bR\benableHa\x12#\n" +
@@ -7982,11 +8337,13 @@ const file_gateway_proto_rawDesc = "" +
 	"\x0eallow_any_host\x18\v \x01(\bH\x01R\fallowAnyHost\x88\x01\x01\x123\n" +
 	"\x13created_without_key\x18\f \x01(\bH\x02R\x11createdWithoutKey\x88\x01\x01\x12!\n" +
 	"\fnetwork_mask\x18\r \x03(\tR\vnetworkMask\x12G\n" +
-	"\x1euse_group_config_network_masks\x18\x0e \x01(\bH\x03R\x1auseGroupConfigNetworkMasks\x88\x01\x01B\x11\n" +
+	"\x1euse_group_config_network_masks\x18\x0e \x01(\bH\x03R\x1auseGroupConfigNetworkMasks\x88\x01\x01\x12\x13\n" +
+	"\x02kv\x18\x0f \x01(\bH\x04R\x02kv\x88\x01\x01B\x11\n" +
 	"\x0f_has_dhchap_keyB\x11\n" +
 	"\x0f_allow_any_hostB\x16\n" +
 	"\x14_created_without_keyB!\n" +
-	"\x1f_use_group_config_network_masks\"\x9a\t\n" +
+	"\x1f_use_group_config_network_masksB\x05\n" +
+	"\x03_kv\"\x9a\t\n" +
 	"\fgateway_info\x12\x1f\n" +
 	"\vcli_version\x18\x01 \x01(\tR\n" +
 	"cliVersion\x12\x18\n" +
@@ -8174,7 +8531,12 @@ const file_gateway_proto_rawDesc = "" +
 	"\x06status\x18\x01 \x01(\x05R\x06status\x12#\n" +
 	"\rerror_message\x18\x02 \x01(\tR\ferrorMessage\x12#\n" +
 	"\rsubsystem_nqn\x18\x03 \x01(\tR\fsubsystemNqn\x12-\n" +
-	"\vconnections\x18\x04 \x03(\v2\v.connectionR\vconnections\"\xc8\v\n" +
+	"\vconnections\x18\x04 \x03(\v2\v.connectionR\vconnections\"Q\n" +
+	"\x0fallowlist_entry\x12\x13\n" +
+	"\x05op_id\x18\x01 \x01(\rR\x04opId\x12\x1d\n" +
+	"\abinding\x18\x02 \x01(\tH\x00R\abinding\x88\x01\x01B\n" +
+	"\n" +
+	"\b_binding\"\x94\f\n" +
 	"\rnamespace_cli\x12\x12\n" +
 	"\x04nsid\x18\x01 \x01(\rR\x04nsid\x12\x1b\n" +
 	"\tbdev_name\x18\x02 \x01(\tR\bbdevName\x12$\n" +
@@ -8207,7 +8569,9 @@ const file_gateway_proto_rawDesc = "" +
 	"\bdegraded\x18\x1b \x01(\bH\n" +
 	"R\bdegraded\x88\x01\x01\x12\x1b\n" +
 	"\x06pinned\x18\x1c \x01(\bH\vR\x06pinned\x88\x01\x01\x12@\n" +
-	"\x1aignore_unmap_for_encrypted\x18\x1d \x01(\bH\fR\x17ignoreUnmapForEncrypted\x88\x01\x01B\x13\n" +
+	"\x1aignore_unmap_for_encrypted\x18\x1d \x01(\bH\fR\x17ignoreUnmapForEncrypted\x88\x01\x01\x12\x13\n" +
+	"\x02kv\x18\x1e \x01(\bH\rR\x02kv\x88\x01\x01\x12.\n" +
+	"\tallowlist\x18\x1f \x03(\v2\x10.allowlist_entryR\tallowlistB\x13\n" +
 	"\x11_ns_subsystem_nqnB\x0e\n" +
 	"\f_trash_imageB\x16\n" +
 	"\x14_disable_auto_resizeB\f\n" +
@@ -8221,7 +8585,8 @@ const file_gateway_proto_rawDesc = "" +
 	"\x15_rados_namespace_nameB\v\n" +
 	"\t_degradedB\t\n" +
 	"\a_pinnedB\x1d\n" +
-	"\x1b_ignore_unmap_for_encryptedJ\x04\b\x19\x10\x1aR\x14encryption_algorithm\"\xa3\x01\n" +
+	"\x1b_ignore_unmap_for_encryptedB\x05\n" +
+	"\x03_kvJ\x04\b\x19\x10\x1aR\x14encryption_algorithm\"\xa3\x01\n" +
 	"\x0fnamespaces_info\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\x05R\x06status\x12#\n" +
 	"\rerror_message\x18\x02 \x01(\tR\ferrorMessage\x12#\n" +
@@ -8314,7 +8679,12 @@ const file_gateway_proto_rawDesc = "" +
 	"\tlog_level\x18\x03 \x01(\x0e2\v.GwLogLevelR\blogLevel\"T\n" +
 	"\x10encryption_entry\x12)\n" +
 	"\x06format\x18\x01 \x01(\x0e2\x11.EncryptionFormatR\x06format\x12\x15\n" +
-	"\x06key_id\x18\x02 \x01(\tR\x05keyId*#\n" +
+	"\x06key_id\x18\x02 \x01(\tR\x05keyId*,\n" +
+	"\rNamespaceType\x12\a\n" +
+	"\x03ALL\x10\x00\x12\n" +
+	"\n" +
+	"\x06NON_KV\x10\x01\x12\x06\n" +
+	"\x02KV\x10\x02*#\n" +
 	"\rAddressFamily\x12\b\n" +
 	"\x04ipv4\x10\x00\x12\b\n" +
 	"\x04ipv6\x10\x01*C\n" +
@@ -8354,9 +8724,10 @@ const file_gateway_proto_rawDesc = "" +
 	"\x05UNSET\x10\x00\x12\r\n" +
 	"\tOPTIMIZED\x10\x01\x12\x11\n" +
 	"\rNON_OPTIMIZED\x10\x02\x12\x10\n" +
-	"\fINACCESSIBLE\x10\x032\xc5\x1b\n" +
+	"\fINACCESSIBLE\x10\x032\xd8\x1c\n" +
 	"\aGateway\x123\n" +
-	"\rnamespace_add\x12\x12.namespace_add_req\x1a\f.nsid_status\"\x00\x12;\n" +
+	"\rnamespace_add\x12\x12.namespace_add_req\x1a\f.nsid_status\"\x00\x129\n" +
+	"\x10namespace_add_kv\x12\x15.namespace_add_kv_req\x1a\f.nsid_status\"\x00\x12;\n" +
 	"\x10create_subsystem\x12\x15.create_subsystem_req\x1a\x0e.subsys_status\"\x00\x128\n" +
 	"\x10delete_subsystem\x12\x15.delete_subsystem_req\x1a\v.req_status\"\x00\x12@\n" +
 	"\x14change_subsystem_key\x12\x19.change_subsystem_key_req\x1a\v.req_status\"\x00\x12B\n" +
@@ -8380,7 +8751,8 @@ const file_gateway_proto_rawDesc = "" +
 	"\x10namespace_delete\x12\x15.namespace_delete_req\x1a\v.req_status\"\x00\x12<\n" +
 	"\x12namespace_add_host\x12\x17.namespace_add_host_req\x1a\v.req_status\"\x00\x12B\n" +
 	"\x15namespace_delete_host\x12\x1a.namespace_delete_host_req\x1a\v.req_status\"\x00\x126\n" +
-	"\x0fnamespace_unpin\x12\x14.namespace_unpin_req\x1a\v.req_status\"\x00\x12(\n" +
+	"\x0fnamespace_unpin\x12\x14.namespace_unpin_req\x1a\v.req_status\"\x00\x12V\n" +
+	"\x1fnamespace_set_kv_exec_allowlist\x12$.namespace_set_kv_exec_allowlist_req\x1a\v.req_status\"\x00\x12(\n" +
 	"\badd_host\x12\r.add_host_req\x1a\v.req_status\"\x00\x12.\n" +
 	"\vremove_host\x12\x10.remove_host_req\x1a\v.req_status\"\x00\x12F\n" +
 	"\x17set_keep_host_connected\x12\x1c.set_keep_host_connected_req\x1a\v.req_status\"\x00\x126\n" +
@@ -8419,268 +8791,278 @@ func file_gateway_proto_rawDescGZIP() []byte {
 	return file_gateway_proto_rawDescData
 }
 
-var file_gateway_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_gateway_proto_msgTypes = make([]protoimpl.MessageInfo, 97)
+var file_gateway_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
+var file_gateway_proto_msgTypes = make([]protoimpl.MessageInfo, 100)
 var file_gateway_proto_goTypes = []any{
-	(AddressFamily)(0),                                   // 0: AddressFamily
-	(LogLevel)(0),                                        // 1: LogLevel
-	(GwLogLevel)(0),                                      // 2: GwLogLevel
-	(EncryptionFormat)(0),                                // 3: EncryptionFormat
-	(EncryptionAlgorithm)(0),                             // 4: EncryptionAlgorithm
-	(DHCHAPControllerKeyOrigin)(0),                       // 5: DHCHAPControllerKeyOrigin
-	(AnaState)(0),                                        // 6: ana_state
-	(*NamespaceAddReq)(nil),                              // 7: namespace_add_req
-	(*NamespaceResizeReq)(nil),                           // 8: namespace_resize_req
-	(*NamespaceGetIoStatsReq)(nil),                       // 9: namespace_get_io_stats_req
-	(*ListNamespacesIoStatsReq)(nil),                     // 10: list_namespaces_io_stats_req
-	(*NamespaceSetQosReq)(nil),                           // 11: namespace_set_qos_req
-	(*NamespaceChangeLoadBalancingGroupReq)(nil),         // 12: namespace_change_load_balancing_group_req
-	(*NamespaceChangeVisibilityReq)(nil),                 // 13: namespace_change_visibility_req
-	(*NamespaceChangeLocationReq)(nil),                   // 14: namespace_change_location_req
-	(*NamespaceSetRbdTrashImageReq)(nil),                 // 15: namespace_set_rbd_trash_image_req
-	(*NamespaceSetAutoResizeReq)(nil),                    // 16: namespace_set_auto_resize_req
-	(*NamespaceDeleteReq)(nil),                           // 17: namespace_delete_req
-	(*NamespaceAddHostReq)(nil),                          // 18: namespace_add_host_req
-	(*NamespaceDeleteHostReq)(nil),                       // 19: namespace_delete_host_req
-	(*NamespaceUnpinReq)(nil),                            // 20: namespace_unpin_req
-	(*CreateSubsystemReq)(nil),                           // 21: create_subsystem_req
-	(*DeleteSubsystemReq)(nil),                           // 22: delete_subsystem_req
-	(*ChangeSubsystemKeyReq)(nil),                        // 23: change_subsystem_key_req
-	(*AddSubsystemNetworkReq)(nil),                       // 24: add_subsystem_network_req
-	(*DelSubsystemNetworkReq)(nil),                       // 25: del_subsystem_network_req
-	(*GwRefreshNetworkReq)(nil),                          // 26: gw_refresh_network_req
-	(*GwRefreshNetworkStatus)(nil),                       // 27: gw_refresh_network_status
-	(*SetSubsystemUseGroupConfigNetworkMasksStatus)(nil), // 28: set_subsystem_use_group_config_network_masks_status
-	(*SetSubsystemUseGroupConfigNetworkMasksReq)(nil),    // 29: set_subsystem_use_group_config_network_masks_req
-	(*KmipServerEndpoint)(nil),                           // 30: kmip_server_endpoint
-	(*KmipServerEndpointCli)(nil),                        // 31: kmip_server_endpoint_cli
-	(*AddKmipServerEndpointsReq)(nil),                    // 32: add_kmip_server_endpoints_req
-	(*DelKmipServerEndpointsReq)(nil),                    // 33: del_kmip_server_endpoints_req
-	(*ListKmipServerEndpointsReq)(nil),                   // 34: list_kmip_server_endpoints_req
-	(*KmipServerEndpointsInfo)(nil),                      // 35: kmip_server_endpoints_info
-	(*ListNamespacesReq)(nil),                            // 36: list_namespaces_req
-	(*AddHostReq)(nil),                                   // 37: add_host_req
-	(*ChangeHostKeyReq)(nil),                             // 38: change_host_key_req
-	(*GetConnectionIoStatisticsReq)(nil),                 // 39: get_connection_io_statistics_req
-	(*GetConnectionExtendedIoStatisticsReq)(nil),         // 40: get_connection_extended_io_statistics_req
-	(*RemoveHostReq)(nil),                                // 41: remove_host_req
-	(*SetKeepHostConnectedReq)(nil),                      // 42: set_keep_host_connected_req
-	(*ListHostsReq)(nil),                                 // 43: list_hosts_req
-	(*ListConnectionsReq)(nil),                           // 44: list_connections_req
-	(*CreateListenerReq)(nil),                            // 45: create_listener_req
-	(*DeleteListenerReq)(nil),                            // 46: delete_listener_req
-	(*ListListenersReq)(nil),                             // 47: list_listeners_req
-	(*ListSubsystemsReq)(nil),                            // 48: list_subsystems_req
-	(*GetSubsystemsReq)(nil),                             // 49: get_subsystems_req
-	(*GetSpdkNvmfLogFlagsAndLevelReq)(nil),               // 50: get_spdk_nvmf_log_flags_and_level_req
-	(*DisableSpdkNvmfLogsReq)(nil),                       // 51: disable_spdk_nvmf_logs_req
-	(*SetSpdkNvmfLogsReq)(nil),                           // 52: set_spdk_nvmf_logs_req
-	(*GetGatewayInfoReq)(nil),                            // 53: get_gateway_info_req
-	(*GetGatewayLogLevelReq)(nil),                        // 54: get_gateway_log_level_req
-	(*SetGatewayLogLevelReq)(nil),                        // 55: set_gateway_log_level_req
-	(*ShowGatewayListenersInfoReq)(nil),                  // 56: show_gateway_listeners_info_req
-	(*GetGatewayStatsReq)(nil),                           // 57: get_gateway_stats_req
-	(*GetThreadStatsReq)(nil),                            // 58: get_thread_stats_req
-	(*SetGatewayIoStatsModeReq)(nil),                     // 59: set_gateway_io_stats_mode_req
-	(*AnaGroupState)(nil),                                // 60: ana_group_state
-	(*NqnAnaStates)(nil),                                 // 61: nqn_ana_states
-	(*AnaInfo)(nil),                                      // 62: ana_info
-	(*ReqStatus)(nil),                                    // 63: req_status
-	(*SubsysStatus)(nil),                                 // 64: subsys_status
-	(*NsidStatus)(nil),                                   // 65: nsid_status
-	(*SubsystemsInfo)(nil),                               // 66: subsystems_info
-	(*Subsystem)(nil),                                    // 67: subsystem
-	(*ListenAddress)(nil),                                // 68: listen_address
-	(*Namespace)(nil),                                    // 69: namespace
-	(*SubsystemsInfoCli)(nil),                            // 70: subsystems_info_cli
-	(*SubsystemCli)(nil),                                 // 71: subsystem_cli
-	(*GatewayInfo)(nil),                                  // 72: gateway_info
-	(*CliVersion)(nil),                                   // 73: cli_version
-	(*GwVersion)(nil),                                    // 74: gw_version
-	(*PollGroupTransportInfo)(nil),                       // 75: poll_group_transport_info
-	(*PollGroupInfo)(nil),                                // 76: poll_group_info
-	(*GatewayStatsInfo)(nil),                             // 77: gateway_stats_info
-	(*ThreadStatsInfo)(nil),                              // 78: thread_stats_info
-	(*SpdkThreadInfo)(nil),                               // 79: spdk_thread_info
-	(*ListenerInfo)(nil),                                 // 80: listener_info
-	(*ListenersInfo)(nil),                                // 81: listeners_info
-	(*GatewayListenerInfo)(nil),                          // 82: gateway_listener_info
-	(*GatewayListenersInfo)(nil),                         // 83: gateway_listeners_info
-	(*Host)(nil),                                         // 84: host
-	(*LatencyStats)(nil),                                 // 85: latency_stats
-	(*LatencyGroup)(nil),                                 // 86: latency_group
-	(*BucketInfo)(nil),                                   // 87: bucket_info
-	(*ConnectionIoStatistics)(nil),                       // 88: connection_io_statistics
-	(*StatisticsEntry)(nil),                              // 89: statistics_entry
-	(*ConnectionExtendedIoStatistics)(nil),               // 90: connection_extended_io_statistics
-	(*HostsInfo)(nil),                                    // 91: hosts_info
-	(*Connection)(nil),                                   // 92: connection
-	(*ConnectionsInfo)(nil),                              // 93: connections_info
-	(*NamespaceCli)(nil),                                 // 94: namespace_cli
-	(*NamespacesInfo)(nil),                               // 95: namespaces_info
-	(*NamespaceIoError)(nil),                             // 96: namespace_io_error
-	(*ListNamespacesIoStatsInfo)(nil),                    // 97: list_namespaces_io_stats_info
-	(*BdevIoStatsInfo)(nil),                              // 98: bdev_io_stats_info
-	(*NamespaceIoStatsInfo)(nil),                         // 99: namespace_io_stats_info
-	(*SpdkLogFlagInfo)(nil),                              // 100: spdk_log_flag_info
-	(*SpdkNvmfLogFlagsAndLevelInfo)(nil),                 // 101: spdk_nvmf_log_flags_and_level_info
-	(*GatewayLogLevelInfo)(nil),                          // 102: gateway_log_level_info
-	(*EncryptionEntry)(nil),                              // 103: encryption_entry
+	(NamespaceType)(0),                                   // 0: NamespaceType
+	(AddressFamily)(0),                                   // 1: AddressFamily
+	(LogLevel)(0),                                        // 2: LogLevel
+	(GwLogLevel)(0),                                      // 3: GwLogLevel
+	(EncryptionFormat)(0),                                // 4: EncryptionFormat
+	(EncryptionAlgorithm)(0),                             // 5: EncryptionAlgorithm
+	(DHCHAPControllerKeyOrigin)(0),                       // 6: DHCHAPControllerKeyOrigin
+	(AnaState)(0),                                        // 7: ana_state
+	(*NamespaceAddReq)(nil),                              // 8: namespace_add_req
+	(*NamespaceAddKvReq)(nil),                            // 9: namespace_add_kv_req
+	(*NamespaceResizeReq)(nil),                           // 10: namespace_resize_req
+	(*NamespaceGetIoStatsReq)(nil),                       // 11: namespace_get_io_stats_req
+	(*ListNamespacesIoStatsReq)(nil),                     // 12: list_namespaces_io_stats_req
+	(*NamespaceSetQosReq)(nil),                           // 13: namespace_set_qos_req
+	(*NamespaceChangeLoadBalancingGroupReq)(nil),         // 14: namespace_change_load_balancing_group_req
+	(*NamespaceChangeVisibilityReq)(nil),                 // 15: namespace_change_visibility_req
+	(*NamespaceChangeLocationReq)(nil),                   // 16: namespace_change_location_req
+	(*NamespaceSetRbdTrashImageReq)(nil),                 // 17: namespace_set_rbd_trash_image_req
+	(*NamespaceSetAutoResizeReq)(nil),                    // 18: namespace_set_auto_resize_req
+	(*NamespaceDeleteReq)(nil),                           // 19: namespace_delete_req
+	(*NamespaceAddHostReq)(nil),                          // 20: namespace_add_host_req
+	(*NamespaceDeleteHostReq)(nil),                       // 21: namespace_delete_host_req
+	(*NamespaceUnpinReq)(nil),                            // 22: namespace_unpin_req
+	(*NamespaceSetKvExecAllowlistReq)(nil),               // 23: namespace_set_kv_exec_allowlist_req
+	(*CreateSubsystemReq)(nil),                           // 24: create_subsystem_req
+	(*DeleteSubsystemReq)(nil),                           // 25: delete_subsystem_req
+	(*ChangeSubsystemKeyReq)(nil),                        // 26: change_subsystem_key_req
+	(*AddSubsystemNetworkReq)(nil),                       // 27: add_subsystem_network_req
+	(*DelSubsystemNetworkReq)(nil),                       // 28: del_subsystem_network_req
+	(*GwRefreshNetworkReq)(nil),                          // 29: gw_refresh_network_req
+	(*GwRefreshNetworkStatus)(nil),                       // 30: gw_refresh_network_status
+	(*SetSubsystemUseGroupConfigNetworkMasksStatus)(nil), // 31: set_subsystem_use_group_config_network_masks_status
+	(*SetSubsystemUseGroupConfigNetworkMasksReq)(nil),    // 32: set_subsystem_use_group_config_network_masks_req
+	(*KmipServerEndpoint)(nil),                           // 33: kmip_server_endpoint
+	(*KmipServerEndpointCli)(nil),                        // 34: kmip_server_endpoint_cli
+	(*AddKmipServerEndpointsReq)(nil),                    // 35: add_kmip_server_endpoints_req
+	(*DelKmipServerEndpointsReq)(nil),                    // 36: del_kmip_server_endpoints_req
+	(*ListKmipServerEndpointsReq)(nil),                   // 37: list_kmip_server_endpoints_req
+	(*KmipServerEndpointsInfo)(nil),                      // 38: kmip_server_endpoints_info
+	(*ListNamespacesReq)(nil),                            // 39: list_namespaces_req
+	(*AddHostReq)(nil),                                   // 40: add_host_req
+	(*ChangeHostKeyReq)(nil),                             // 41: change_host_key_req
+	(*GetConnectionIoStatisticsReq)(nil),                 // 42: get_connection_io_statistics_req
+	(*GetConnectionExtendedIoStatisticsReq)(nil),         // 43: get_connection_extended_io_statistics_req
+	(*RemoveHostReq)(nil),                                // 44: remove_host_req
+	(*SetKeepHostConnectedReq)(nil),                      // 45: set_keep_host_connected_req
+	(*ListHostsReq)(nil),                                 // 46: list_hosts_req
+	(*ListConnectionsReq)(nil),                           // 47: list_connections_req
+	(*CreateListenerReq)(nil),                            // 48: create_listener_req
+	(*DeleteListenerReq)(nil),                            // 49: delete_listener_req
+	(*ListListenersReq)(nil),                             // 50: list_listeners_req
+	(*ListSubsystemsReq)(nil),                            // 51: list_subsystems_req
+	(*GetSubsystemsReq)(nil),                             // 52: get_subsystems_req
+	(*GetSpdkNvmfLogFlagsAndLevelReq)(nil),               // 53: get_spdk_nvmf_log_flags_and_level_req
+	(*DisableSpdkNvmfLogsReq)(nil),                       // 54: disable_spdk_nvmf_logs_req
+	(*SetSpdkNvmfLogsReq)(nil),                           // 55: set_spdk_nvmf_logs_req
+	(*GetGatewayInfoReq)(nil),                            // 56: get_gateway_info_req
+	(*GetGatewayLogLevelReq)(nil),                        // 57: get_gateway_log_level_req
+	(*SetGatewayLogLevelReq)(nil),                        // 58: set_gateway_log_level_req
+	(*ShowGatewayListenersInfoReq)(nil),                  // 59: show_gateway_listeners_info_req
+	(*GetGatewayStatsReq)(nil),                           // 60: get_gateway_stats_req
+	(*GetThreadStatsReq)(nil),                            // 61: get_thread_stats_req
+	(*SetGatewayIoStatsModeReq)(nil),                     // 62: set_gateway_io_stats_mode_req
+	(*AnaGroupState)(nil),                                // 63: ana_group_state
+	(*NqnAnaStates)(nil),                                 // 64: nqn_ana_states
+	(*AnaInfo)(nil),                                      // 65: ana_info
+	(*ReqStatus)(nil),                                    // 66: req_status
+	(*SubsysStatus)(nil),                                 // 67: subsys_status
+	(*NsidStatus)(nil),                                   // 68: nsid_status
+	(*SubsystemsInfo)(nil),                               // 69: subsystems_info
+	(*Subsystem)(nil),                                    // 70: subsystem
+	(*ListenAddress)(nil),                                // 71: listen_address
+	(*Namespace)(nil),                                    // 72: namespace
+	(*SubsystemsInfoCli)(nil),                            // 73: subsystems_info_cli
+	(*SubsystemCli)(nil),                                 // 74: subsystem_cli
+	(*GatewayInfo)(nil),                                  // 75: gateway_info
+	(*CliVersion)(nil),                                   // 76: cli_version
+	(*GwVersion)(nil),                                    // 77: gw_version
+	(*PollGroupTransportInfo)(nil),                       // 78: poll_group_transport_info
+	(*PollGroupInfo)(nil),                                // 79: poll_group_info
+	(*GatewayStatsInfo)(nil),                             // 80: gateway_stats_info
+	(*ThreadStatsInfo)(nil),                              // 81: thread_stats_info
+	(*SpdkThreadInfo)(nil),                               // 82: spdk_thread_info
+	(*ListenerInfo)(nil),                                 // 83: listener_info
+	(*ListenersInfo)(nil),                                // 84: listeners_info
+	(*GatewayListenerInfo)(nil),                          // 85: gateway_listener_info
+	(*GatewayListenersInfo)(nil),                         // 86: gateway_listeners_info
+	(*Host)(nil),                                         // 87: host
+	(*LatencyStats)(nil),                                 // 88: latency_stats
+	(*LatencyGroup)(nil),                                 // 89: latency_group
+	(*BucketInfo)(nil),                                   // 90: bucket_info
+	(*ConnectionIoStatistics)(nil),                       // 91: connection_io_statistics
+	(*StatisticsEntry)(nil),                              // 92: statistics_entry
+	(*ConnectionExtendedIoStatistics)(nil),               // 93: connection_extended_io_statistics
+	(*HostsInfo)(nil),                                    // 94: hosts_info
+	(*Connection)(nil),                                   // 95: connection
+	(*ConnectionsInfo)(nil),                              // 96: connections_info
+	(*AllowlistEntry)(nil),                               // 97: allowlist_entry
+	(*NamespaceCli)(nil),                                 // 98: namespace_cli
+	(*NamespacesInfo)(nil),                               // 99: namespaces_info
+	(*NamespaceIoError)(nil),                             // 100: namespace_io_error
+	(*ListNamespacesIoStatsInfo)(nil),                    // 101: list_namespaces_io_stats_info
+	(*BdevIoStatsInfo)(nil),                              // 102: bdev_io_stats_info
+	(*NamespaceIoStatsInfo)(nil),                         // 103: namespace_io_stats_info
+	(*SpdkLogFlagInfo)(nil),                              // 104: spdk_log_flag_info
+	(*SpdkNvmfLogFlagsAndLevelInfo)(nil),                 // 105: spdk_nvmf_log_flags_and_level_info
+	(*GatewayLogLevelInfo)(nil),                          // 106: gateway_log_level_info
+	(*EncryptionEntry)(nil),                              // 107: encryption_entry
 }
 var file_gateway_proto_depIdxs = []int32{
-	103, // 0: namespace_add_req.encryption_entries:type_name -> encryption_entry
-	4,   // 1: namespace_add_req.encryption_algorithm:type_name -> EncryptionAlgorithm
-	30,  // 2: add_kmip_server_endpoints_req.endpoints:type_name -> kmip_server_endpoint
-	30,  // 3: del_kmip_server_endpoints_req.endpoints:type_name -> kmip_server_endpoint
-	31,  // 4: kmip_server_endpoints_info.endpoints:type_name -> kmip_server_endpoint_cli
-	0,   // 5: create_listener_req.adrfam:type_name -> AddressFamily
-	0,   // 6: delete_listener_req.adrfam:type_name -> AddressFamily
-	1,   // 7: set_spdk_nvmf_logs_req.log_level:type_name -> LogLevel
-	1,   // 8: set_spdk_nvmf_logs_req.print_level:type_name -> LogLevel
-	2,   // 9: set_gateway_log_level_req.log_level:type_name -> GwLogLevel
-	6,   // 10: ana_group_state.state:type_name -> ana_state
-	60,  // 11: nqn_ana_states.states:type_name -> ana_group_state
-	61,  // 12: ana_info.states:type_name -> nqn_ana_states
-	67,  // 13: subsystems_info.subsystems:type_name -> subsystem
-	68,  // 14: subsystem.listen_addresses:type_name -> listen_address
-	84,  // 15: subsystem.hosts:type_name -> host
-	69,  // 16: subsystem.namespaces:type_name -> namespace
-	71,  // 17: subsystems_info_cli.subsystems:type_name -> subsystem_cli
-	75,  // 18: poll_group_info.transports:type_name -> poll_group_transport_info
-	76,  // 19: gateway_stats_info.poll_groups:type_name -> poll_group_info
-	79,  // 20: thread_stats_info.threads:type_name -> spdk_thread_info
-	0,   // 21: listener_info.adrfam:type_name -> AddressFamily
-	80,  // 22: listeners_info.listeners:type_name -> listener_info
-	80,  // 23: gateway_listener_info.listener:type_name -> listener_info
-	60,  // 24: gateway_listener_info.lb_states:type_name -> ana_group_state
-	82,  // 25: gateway_listeners_info.gw_listeners:type_name -> gateway_listener_info
-	5,   // 26: host.dhchap_controller_origin:type_name -> DHCHAPControllerKeyOrigin
-	85,  // 27: latency_group.total:type_name -> latency_stats
-	85,  // 28: latency_group.bdev:type_name -> latency_stats
-	85,  // 29: latency_group.net:type_name -> latency_stats
-	85,  // 30: latency_group.qos:type_name -> latency_stats
-	86,  // 31: bucket_info.read:type_name -> latency_group
-	86,  // 32: bucket_info.write:type_name -> latency_group
-	87,  // 33: connection_io_statistics.buckets:type_name -> bucket_info
-	87,  // 34: statistics_entry.buckets:type_name -> bucket_info
-	89,  // 35: connection_extended_io_statistics.statistics_entries:type_name -> statistics_entry
-	84,  // 36: hosts_info.hosts:type_name -> host
-	0,   // 37: connection.adrfam:type_name -> AddressFamily
-	5,   // 38: connection.dhchap_controller_origin:type_name -> DHCHAPControllerKeyOrigin
-	92,  // 39: connections_info.connections:type_name -> connection
-	103, // 40: namespace_cli.encryption_entries:type_name -> encryption_entry
-	94,  // 41: namespaces_info.namespaces:type_name -> namespace_cli
-	98,  // 42: list_namespaces_io_stats_info.namespaces:type_name -> bdev_io_stats_info
-	96,  // 43: bdev_io_stats_info.io_error:type_name -> namespace_io_error
-	96,  // 44: namespace_io_stats_info.io_error:type_name -> namespace_io_error
-	100, // 45: spdk_nvmf_log_flags_and_level_info.nvmf_log_flags:type_name -> spdk_log_flag_info
-	1,   // 46: spdk_nvmf_log_flags_and_level_info.log_level:type_name -> LogLevel
-	1,   // 47: spdk_nvmf_log_flags_and_level_info.log_print_level:type_name -> LogLevel
-	2,   // 48: gateway_log_level_info.log_level:type_name -> GwLogLevel
-	3,   // 49: encryption_entry.format:type_name -> EncryptionFormat
-	7,   // 50: Gateway.namespace_add:input_type -> namespace_add_req
-	21,  // 51: Gateway.create_subsystem:input_type -> create_subsystem_req
-	22,  // 52: Gateway.delete_subsystem:input_type -> delete_subsystem_req
-	23,  // 53: Gateway.change_subsystem_key:input_type -> change_subsystem_key_req
-	24,  // 54: Gateway.add_subsystem_network:input_type -> add_subsystem_network_req
-	25,  // 55: Gateway.del_subsystem_network:input_type -> del_subsystem_network_req
-	26,  // 56: Gateway.gw_refresh_network:input_type -> gw_refresh_network_req
-	29,  // 57: Gateway.set_subsystem_use_group_config_network_masks:input_type -> set_subsystem_use_group_config_network_masks_req
-	32,  // 58: Gateway.add_kmip_server_endpoints:input_type -> add_kmip_server_endpoints_req
-	33,  // 59: Gateway.del_kmip_server_endpoints:input_type -> del_kmip_server_endpoints_req
-	34,  // 60: Gateway.list_kmip_server_endpoints:input_type -> list_kmip_server_endpoints_req
-	36,  // 61: Gateway.list_namespaces:input_type -> list_namespaces_req
-	8,   // 62: Gateway.namespace_resize:input_type -> namespace_resize_req
-	9,   // 63: Gateway.namespace_get_io_stats:input_type -> namespace_get_io_stats_req
-	10,  // 64: Gateway.list_namespaces_io_stats:input_type -> list_namespaces_io_stats_req
-	11,  // 65: Gateway.namespace_set_qos_limits:input_type -> namespace_set_qos_req
-	12,  // 66: Gateway.namespace_change_load_balancing_group:input_type -> namespace_change_load_balancing_group_req
-	13,  // 67: Gateway.namespace_change_visibility:input_type -> namespace_change_visibility_req
-	14,  // 68: Gateway.namespace_change_location:input_type -> namespace_change_location_req
-	15,  // 69: Gateway.namespace_set_rbd_trash_image:input_type -> namespace_set_rbd_trash_image_req
-	16,  // 70: Gateway.namespace_set_auto_resize:input_type -> namespace_set_auto_resize_req
-	17,  // 71: Gateway.namespace_delete:input_type -> namespace_delete_req
-	18,  // 72: Gateway.namespace_add_host:input_type -> namespace_add_host_req
-	19,  // 73: Gateway.namespace_delete_host:input_type -> namespace_delete_host_req
-	20,  // 74: Gateway.namespace_unpin:input_type -> namespace_unpin_req
-	37,  // 75: Gateway.add_host:input_type -> add_host_req
-	41,  // 76: Gateway.remove_host:input_type -> remove_host_req
-	42,  // 77: Gateway.set_keep_host_connected:input_type -> set_keep_host_connected_req
-	38,  // 78: Gateway.change_host_key:input_type -> change_host_key_req
-	43,  // 79: Gateway.list_hosts:input_type -> list_hosts_req
-	44,  // 80: Gateway.list_connections:input_type -> list_connections_req
-	39,  // 81: Gateway.get_connection_io_statistics:input_type -> get_connection_io_statistics_req
-	40,  // 82: Gateway.get_connection_extended_io_statistics:input_type -> get_connection_extended_io_statistics_req
-	45,  // 83: Gateway.create_listener:input_type -> create_listener_req
-	46,  // 84: Gateway.delete_listener:input_type -> delete_listener_req
-	47,  // 85: Gateway.list_listeners:input_type -> list_listeners_req
-	48,  // 86: Gateway.list_subsystems:input_type -> list_subsystems_req
-	49,  // 87: Gateway.get_subsystems:input_type -> get_subsystems_req
-	62,  // 88: Gateway.set_ana_state:input_type -> ana_info
-	50,  // 89: Gateway.get_spdk_nvmf_log_flags_and_level:input_type -> get_spdk_nvmf_log_flags_and_level_req
-	51,  // 90: Gateway.disable_spdk_nvmf_logs:input_type -> disable_spdk_nvmf_logs_req
-	52,  // 91: Gateway.set_spdk_nvmf_logs:input_type -> set_spdk_nvmf_logs_req
-	53,  // 92: Gateway.get_gateway_info:input_type -> get_gateway_info_req
-	54,  // 93: Gateway.get_gateway_log_level:input_type -> get_gateway_log_level_req
-	55,  // 94: Gateway.set_gateway_log_level:input_type -> set_gateway_log_level_req
-	56,  // 95: Gateway.show_gateway_listeners_info:input_type -> show_gateway_listeners_info_req
-	57,  // 96: Gateway.get_gateway_stats:input_type -> get_gateway_stats_req
-	58,  // 97: Gateway.get_thread_stats:input_type -> get_thread_stats_req
-	59,  // 98: Gateway.set_gateway_io_stats_mode:input_type -> set_gateway_io_stats_mode_req
-	65,  // 99: Gateway.namespace_add:output_type -> nsid_status
-	64,  // 100: Gateway.create_subsystem:output_type -> subsys_status
-	63,  // 101: Gateway.delete_subsystem:output_type -> req_status
-	63,  // 102: Gateway.change_subsystem_key:output_type -> req_status
-	63,  // 103: Gateway.add_subsystem_network:output_type -> req_status
-	63,  // 104: Gateway.del_subsystem_network:output_type -> req_status
-	27,  // 105: Gateway.gw_refresh_network:output_type -> gw_refresh_network_status
-	28,  // 106: Gateway.set_subsystem_use_group_config_network_masks:output_type -> set_subsystem_use_group_config_network_masks_status
-	63,  // 107: Gateway.add_kmip_server_endpoints:output_type -> req_status
-	63,  // 108: Gateway.del_kmip_server_endpoints:output_type -> req_status
-	35,  // 109: Gateway.list_kmip_server_endpoints:output_type -> kmip_server_endpoints_info
-	95,  // 110: Gateway.list_namespaces:output_type -> namespaces_info
-	63,  // 111: Gateway.namespace_resize:output_type -> req_status
-	99,  // 112: Gateway.namespace_get_io_stats:output_type -> namespace_io_stats_info
-	97,  // 113: Gateway.list_namespaces_io_stats:output_type -> list_namespaces_io_stats_info
-	63,  // 114: Gateway.namespace_set_qos_limits:output_type -> req_status
-	63,  // 115: Gateway.namespace_change_load_balancing_group:output_type -> req_status
-	63,  // 116: Gateway.namespace_change_visibility:output_type -> req_status
-	63,  // 117: Gateway.namespace_change_location:output_type -> req_status
-	63,  // 118: Gateway.namespace_set_rbd_trash_image:output_type -> req_status
-	63,  // 119: Gateway.namespace_set_auto_resize:output_type -> req_status
-	63,  // 120: Gateway.namespace_delete:output_type -> req_status
-	63,  // 121: Gateway.namespace_add_host:output_type -> req_status
-	63,  // 122: Gateway.namespace_delete_host:output_type -> req_status
-	63,  // 123: Gateway.namespace_unpin:output_type -> req_status
-	63,  // 124: Gateway.add_host:output_type -> req_status
-	63,  // 125: Gateway.remove_host:output_type -> req_status
-	63,  // 126: Gateway.set_keep_host_connected:output_type -> req_status
-	63,  // 127: Gateway.change_host_key:output_type -> req_status
-	91,  // 128: Gateway.list_hosts:output_type -> hosts_info
-	93,  // 129: Gateway.list_connections:output_type -> connections_info
-	88,  // 130: Gateway.get_connection_io_statistics:output_type -> connection_io_statistics
-	90,  // 131: Gateway.get_connection_extended_io_statistics:output_type -> connection_extended_io_statistics
-	63,  // 132: Gateway.create_listener:output_type -> req_status
-	63,  // 133: Gateway.delete_listener:output_type -> req_status
-	81,  // 134: Gateway.list_listeners:output_type -> listeners_info
-	70,  // 135: Gateway.list_subsystems:output_type -> subsystems_info_cli
-	66,  // 136: Gateway.get_subsystems:output_type -> subsystems_info
-	63,  // 137: Gateway.set_ana_state:output_type -> req_status
-	101, // 138: Gateway.get_spdk_nvmf_log_flags_and_level:output_type -> spdk_nvmf_log_flags_and_level_info
-	63,  // 139: Gateway.disable_spdk_nvmf_logs:output_type -> req_status
-	63,  // 140: Gateway.set_spdk_nvmf_logs:output_type -> req_status
-	72,  // 141: Gateway.get_gateway_info:output_type -> gateway_info
-	102, // 142: Gateway.get_gateway_log_level:output_type -> gateway_log_level_info
-	63,  // 143: Gateway.set_gateway_log_level:output_type -> req_status
-	83,  // 144: Gateway.show_gateway_listeners_info:output_type -> gateway_listeners_info
-	77,  // 145: Gateway.get_gateway_stats:output_type -> gateway_stats_info
-	78,  // 146: Gateway.get_thread_stats:output_type -> thread_stats_info
-	63,  // 147: Gateway.set_gateway_io_stats_mode:output_type -> req_status
-	99,  // [99:148] is the sub-list for method output_type
-	50,  // [50:99] is the sub-list for method input_type
-	50,  // [50:50] is the sub-list for extension type_name
-	50,  // [50:50] is the sub-list for extension extendee
-	0,   // [0:50] is the sub-list for field type_name
+	107, // 0: namespace_add_req.encryption_entries:type_name -> encryption_entry
+	5,   // 1: namespace_add_req.encryption_algorithm:type_name -> EncryptionAlgorithm
+	33,  // 2: add_kmip_server_endpoints_req.endpoints:type_name -> kmip_server_endpoint
+	33,  // 3: del_kmip_server_endpoints_req.endpoints:type_name -> kmip_server_endpoint
+	34,  // 4: kmip_server_endpoints_info.endpoints:type_name -> kmip_server_endpoint_cli
+	0,   // 5: list_namespaces_req.namespace_type:type_name -> NamespaceType
+	1,   // 6: create_listener_req.adrfam:type_name -> AddressFamily
+	1,   // 7: delete_listener_req.adrfam:type_name -> AddressFamily
+	2,   // 8: set_spdk_nvmf_logs_req.log_level:type_name -> LogLevel
+	2,   // 9: set_spdk_nvmf_logs_req.print_level:type_name -> LogLevel
+	3,   // 10: set_gateway_log_level_req.log_level:type_name -> GwLogLevel
+	7,   // 11: ana_group_state.state:type_name -> ana_state
+	63,  // 12: nqn_ana_states.states:type_name -> ana_group_state
+	64,  // 13: ana_info.states:type_name -> nqn_ana_states
+	70,  // 14: subsystems_info.subsystems:type_name -> subsystem
+	71,  // 15: subsystem.listen_addresses:type_name -> listen_address
+	87,  // 16: subsystem.hosts:type_name -> host
+	72,  // 17: subsystem.namespaces:type_name -> namespace
+	74,  // 18: subsystems_info_cli.subsystems:type_name -> subsystem_cli
+	78,  // 19: poll_group_info.transports:type_name -> poll_group_transport_info
+	79,  // 20: gateway_stats_info.poll_groups:type_name -> poll_group_info
+	82,  // 21: thread_stats_info.threads:type_name -> spdk_thread_info
+	1,   // 22: listener_info.adrfam:type_name -> AddressFamily
+	83,  // 23: listeners_info.listeners:type_name -> listener_info
+	83,  // 24: gateway_listener_info.listener:type_name -> listener_info
+	63,  // 25: gateway_listener_info.lb_states:type_name -> ana_group_state
+	85,  // 26: gateway_listeners_info.gw_listeners:type_name -> gateway_listener_info
+	6,   // 27: host.dhchap_controller_origin:type_name -> DHCHAPControllerKeyOrigin
+	88,  // 28: latency_group.total:type_name -> latency_stats
+	88,  // 29: latency_group.bdev:type_name -> latency_stats
+	88,  // 30: latency_group.net:type_name -> latency_stats
+	88,  // 31: latency_group.qos:type_name -> latency_stats
+	89,  // 32: bucket_info.read:type_name -> latency_group
+	89,  // 33: bucket_info.write:type_name -> latency_group
+	90,  // 34: connection_io_statistics.buckets:type_name -> bucket_info
+	90,  // 35: statistics_entry.buckets:type_name -> bucket_info
+	92,  // 36: connection_extended_io_statistics.statistics_entries:type_name -> statistics_entry
+	87,  // 37: hosts_info.hosts:type_name -> host
+	1,   // 38: connection.adrfam:type_name -> AddressFamily
+	6,   // 39: connection.dhchap_controller_origin:type_name -> DHCHAPControllerKeyOrigin
+	95,  // 40: connections_info.connections:type_name -> connection
+	107, // 41: namespace_cli.encryption_entries:type_name -> encryption_entry
+	97,  // 42: namespace_cli.allowlist:type_name -> allowlist_entry
+	98,  // 43: namespaces_info.namespaces:type_name -> namespace_cli
+	102, // 44: list_namespaces_io_stats_info.namespaces:type_name -> bdev_io_stats_info
+	100, // 45: bdev_io_stats_info.io_error:type_name -> namespace_io_error
+	100, // 46: namespace_io_stats_info.io_error:type_name -> namespace_io_error
+	104, // 47: spdk_nvmf_log_flags_and_level_info.nvmf_log_flags:type_name -> spdk_log_flag_info
+	2,   // 48: spdk_nvmf_log_flags_and_level_info.log_level:type_name -> LogLevel
+	2,   // 49: spdk_nvmf_log_flags_and_level_info.log_print_level:type_name -> LogLevel
+	3,   // 50: gateway_log_level_info.log_level:type_name -> GwLogLevel
+	4,   // 51: encryption_entry.format:type_name -> EncryptionFormat
+	8,   // 52: Gateway.namespace_add:input_type -> namespace_add_req
+	9,   // 53: Gateway.namespace_add_kv:input_type -> namespace_add_kv_req
+	24,  // 54: Gateway.create_subsystem:input_type -> create_subsystem_req
+	25,  // 55: Gateway.delete_subsystem:input_type -> delete_subsystem_req
+	26,  // 56: Gateway.change_subsystem_key:input_type -> change_subsystem_key_req
+	27,  // 57: Gateway.add_subsystem_network:input_type -> add_subsystem_network_req
+	28,  // 58: Gateway.del_subsystem_network:input_type -> del_subsystem_network_req
+	29,  // 59: Gateway.gw_refresh_network:input_type -> gw_refresh_network_req
+	32,  // 60: Gateway.set_subsystem_use_group_config_network_masks:input_type -> set_subsystem_use_group_config_network_masks_req
+	35,  // 61: Gateway.add_kmip_server_endpoints:input_type -> add_kmip_server_endpoints_req
+	36,  // 62: Gateway.del_kmip_server_endpoints:input_type -> del_kmip_server_endpoints_req
+	37,  // 63: Gateway.list_kmip_server_endpoints:input_type -> list_kmip_server_endpoints_req
+	39,  // 64: Gateway.list_namespaces:input_type -> list_namespaces_req
+	10,  // 65: Gateway.namespace_resize:input_type -> namespace_resize_req
+	11,  // 66: Gateway.namespace_get_io_stats:input_type -> namespace_get_io_stats_req
+	12,  // 67: Gateway.list_namespaces_io_stats:input_type -> list_namespaces_io_stats_req
+	13,  // 68: Gateway.namespace_set_qos_limits:input_type -> namespace_set_qos_req
+	14,  // 69: Gateway.namespace_change_load_balancing_group:input_type -> namespace_change_load_balancing_group_req
+	15,  // 70: Gateway.namespace_change_visibility:input_type -> namespace_change_visibility_req
+	16,  // 71: Gateway.namespace_change_location:input_type -> namespace_change_location_req
+	17,  // 72: Gateway.namespace_set_rbd_trash_image:input_type -> namespace_set_rbd_trash_image_req
+	18,  // 73: Gateway.namespace_set_auto_resize:input_type -> namespace_set_auto_resize_req
+	19,  // 74: Gateway.namespace_delete:input_type -> namespace_delete_req
+	20,  // 75: Gateway.namespace_add_host:input_type -> namespace_add_host_req
+	21,  // 76: Gateway.namespace_delete_host:input_type -> namespace_delete_host_req
+	22,  // 77: Gateway.namespace_unpin:input_type -> namespace_unpin_req
+	23,  // 78: Gateway.namespace_set_kv_exec_allowlist:input_type -> namespace_set_kv_exec_allowlist_req
+	40,  // 79: Gateway.add_host:input_type -> add_host_req
+	44,  // 80: Gateway.remove_host:input_type -> remove_host_req
+	45,  // 81: Gateway.set_keep_host_connected:input_type -> set_keep_host_connected_req
+	41,  // 82: Gateway.change_host_key:input_type -> change_host_key_req
+	46,  // 83: Gateway.list_hosts:input_type -> list_hosts_req
+	47,  // 84: Gateway.list_connections:input_type -> list_connections_req
+	42,  // 85: Gateway.get_connection_io_statistics:input_type -> get_connection_io_statistics_req
+	43,  // 86: Gateway.get_connection_extended_io_statistics:input_type -> get_connection_extended_io_statistics_req
+	48,  // 87: Gateway.create_listener:input_type -> create_listener_req
+	49,  // 88: Gateway.delete_listener:input_type -> delete_listener_req
+	50,  // 89: Gateway.list_listeners:input_type -> list_listeners_req
+	51,  // 90: Gateway.list_subsystems:input_type -> list_subsystems_req
+	52,  // 91: Gateway.get_subsystems:input_type -> get_subsystems_req
+	65,  // 92: Gateway.set_ana_state:input_type -> ana_info
+	53,  // 93: Gateway.get_spdk_nvmf_log_flags_and_level:input_type -> get_spdk_nvmf_log_flags_and_level_req
+	54,  // 94: Gateway.disable_spdk_nvmf_logs:input_type -> disable_spdk_nvmf_logs_req
+	55,  // 95: Gateway.set_spdk_nvmf_logs:input_type -> set_spdk_nvmf_logs_req
+	56,  // 96: Gateway.get_gateway_info:input_type -> get_gateway_info_req
+	57,  // 97: Gateway.get_gateway_log_level:input_type -> get_gateway_log_level_req
+	58,  // 98: Gateway.set_gateway_log_level:input_type -> set_gateway_log_level_req
+	59,  // 99: Gateway.show_gateway_listeners_info:input_type -> show_gateway_listeners_info_req
+	60,  // 100: Gateway.get_gateway_stats:input_type -> get_gateway_stats_req
+	61,  // 101: Gateway.get_thread_stats:input_type -> get_thread_stats_req
+	62,  // 102: Gateway.set_gateway_io_stats_mode:input_type -> set_gateway_io_stats_mode_req
+	68,  // 103: Gateway.namespace_add:output_type -> nsid_status
+	68,  // 104: Gateway.namespace_add_kv:output_type -> nsid_status
+	67,  // 105: Gateway.create_subsystem:output_type -> subsys_status
+	66,  // 106: Gateway.delete_subsystem:output_type -> req_status
+	66,  // 107: Gateway.change_subsystem_key:output_type -> req_status
+	66,  // 108: Gateway.add_subsystem_network:output_type -> req_status
+	66,  // 109: Gateway.del_subsystem_network:output_type -> req_status
+	30,  // 110: Gateway.gw_refresh_network:output_type -> gw_refresh_network_status
+	31,  // 111: Gateway.set_subsystem_use_group_config_network_masks:output_type -> set_subsystem_use_group_config_network_masks_status
+	66,  // 112: Gateway.add_kmip_server_endpoints:output_type -> req_status
+	66,  // 113: Gateway.del_kmip_server_endpoints:output_type -> req_status
+	38,  // 114: Gateway.list_kmip_server_endpoints:output_type -> kmip_server_endpoints_info
+	99,  // 115: Gateway.list_namespaces:output_type -> namespaces_info
+	66,  // 116: Gateway.namespace_resize:output_type -> req_status
+	103, // 117: Gateway.namespace_get_io_stats:output_type -> namespace_io_stats_info
+	101, // 118: Gateway.list_namespaces_io_stats:output_type -> list_namespaces_io_stats_info
+	66,  // 119: Gateway.namespace_set_qos_limits:output_type -> req_status
+	66,  // 120: Gateway.namespace_change_load_balancing_group:output_type -> req_status
+	66,  // 121: Gateway.namespace_change_visibility:output_type -> req_status
+	66,  // 122: Gateway.namespace_change_location:output_type -> req_status
+	66,  // 123: Gateway.namespace_set_rbd_trash_image:output_type -> req_status
+	66,  // 124: Gateway.namespace_set_auto_resize:output_type -> req_status
+	66,  // 125: Gateway.namespace_delete:output_type -> req_status
+	66,  // 126: Gateway.namespace_add_host:output_type -> req_status
+	66,  // 127: Gateway.namespace_delete_host:output_type -> req_status
+	66,  // 128: Gateway.namespace_unpin:output_type -> req_status
+	66,  // 129: Gateway.namespace_set_kv_exec_allowlist:output_type -> req_status
+	66,  // 130: Gateway.add_host:output_type -> req_status
+	66,  // 131: Gateway.remove_host:output_type -> req_status
+	66,  // 132: Gateway.set_keep_host_connected:output_type -> req_status
+	66,  // 133: Gateway.change_host_key:output_type -> req_status
+	94,  // 134: Gateway.list_hosts:output_type -> hosts_info
+	96,  // 135: Gateway.list_connections:output_type -> connections_info
+	91,  // 136: Gateway.get_connection_io_statistics:output_type -> connection_io_statistics
+	93,  // 137: Gateway.get_connection_extended_io_statistics:output_type -> connection_extended_io_statistics
+	66,  // 138: Gateway.create_listener:output_type -> req_status
+	66,  // 139: Gateway.delete_listener:output_type -> req_status
+	84,  // 140: Gateway.list_listeners:output_type -> listeners_info
+	73,  // 141: Gateway.list_subsystems:output_type -> subsystems_info_cli
+	69,  // 142: Gateway.get_subsystems:output_type -> subsystems_info
+	66,  // 143: Gateway.set_ana_state:output_type -> req_status
+	105, // 144: Gateway.get_spdk_nvmf_log_flags_and_level:output_type -> spdk_nvmf_log_flags_and_level_info
+	66,  // 145: Gateway.disable_spdk_nvmf_logs:output_type -> req_status
+	66,  // 146: Gateway.set_spdk_nvmf_logs:output_type -> req_status
+	75,  // 147: Gateway.get_gateway_info:output_type -> gateway_info
+	106, // 148: Gateway.get_gateway_log_level:output_type -> gateway_log_level_info
+	66,  // 149: Gateway.set_gateway_log_level:output_type -> req_status
+	86,  // 150: Gateway.show_gateway_listeners_info:output_type -> gateway_listeners_info
+	80,  // 151: Gateway.get_gateway_stats:output_type -> gateway_stats_info
+	81,  // 152: Gateway.get_thread_stats:output_type -> thread_stats_info
+	66,  // 153: Gateway.set_gateway_io_stats_mode:output_type -> req_status
+	103, // [103:154] is the sub-list for method output_type
+	52,  // [52:103] is the sub-list for method input_type
+	52,  // [52:52] is the sub-list for extension type_name
+	52,  // [52:52] is the sub-list for extension extendee
+	0,   // [0:52] is the sub-list for field type_name
 }
 
 func init() { file_gateway_proto_init() }
@@ -8696,16 +9078,15 @@ func file_gateway_proto_init() {
 	file_gateway_proto_msgTypes[5].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[6].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[7].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[10].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[8].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[11].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[14].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[15].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[12].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[16].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[23].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[26].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[27].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[17].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[18].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[25].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[28].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[29].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[30].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[31].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[32].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[33].OneofWrappers = []any{}
@@ -8715,30 +9096,33 @@ func file_gateway_proto_init() {
 	file_gateway_proto_msgTypes[37].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[38].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[39].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[40].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[41].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[43].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[45].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[46].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[60].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[61].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[47].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[48].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[62].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[63].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[64].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[65].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[73].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[77].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[81].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[82].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[66].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[67].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[75].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[79].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[83].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[84].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[85].OneofWrappers = []any{}
 	file_gateway_proto_msgTypes[87].OneofWrappers = []any{}
-	file_gateway_proto_msgTypes[92].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[89].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[90].OneofWrappers = []any{}
+	file_gateway_proto_msgTypes[95].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_gateway_proto_rawDesc), len(file_gateway_proto_rawDesc)),
-			NumEnums:      7,
-			NumMessages:   97,
+			NumEnums:      8,
+			NumMessages:   100,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

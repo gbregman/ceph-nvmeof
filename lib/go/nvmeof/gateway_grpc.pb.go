@@ -29,6 +29,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	Gateway_NamespaceAdd_FullMethodName                           = "/Gateway/namespace_add"
+	Gateway_NamespaceAddKv_FullMethodName                         = "/Gateway/namespace_add_kv"
 	Gateway_CreateSubsystem_FullMethodName                        = "/Gateway/create_subsystem"
 	Gateway_DeleteSubsystem_FullMethodName                        = "/Gateway/delete_subsystem"
 	Gateway_ChangeSubsystemKey_FullMethodName                     = "/Gateway/change_subsystem_key"
@@ -53,6 +54,7 @@ const (
 	Gateway_NamespaceAddHost_FullMethodName                       = "/Gateway/namespace_add_host"
 	Gateway_NamespaceDeleteHost_FullMethodName                    = "/Gateway/namespace_delete_host"
 	Gateway_NamespaceUnpin_FullMethodName                         = "/Gateway/namespace_unpin"
+	Gateway_NamespaceSetKvExecAllowlist_FullMethodName            = "/Gateway/namespace_set_kv_exec_allowlist"
 	Gateway_AddHost_FullMethodName                                = "/Gateway/add_host"
 	Gateway_RemoveHost_FullMethodName                             = "/Gateway/remove_host"
 	Gateway_SetKeepHostConnected_FullMethodName                   = "/Gateway/set_keep_host_connected"
@@ -85,6 +87,8 @@ const (
 type GatewayClient interface {
 	// Creates a namespace from an RBD image
 	NamespaceAdd(ctx context.Context, in *NamespaceAddReq, opts ...grpc.CallOption) (*NsidStatus, error)
+	// Creates a KV namespace from an RBD image
+	NamespaceAddKv(ctx context.Context, in *NamespaceAddKvReq, opts ...grpc.CallOption) (*NsidStatus, error)
 	// Creates a subsystem
 	CreateSubsystem(ctx context.Context, in *CreateSubsystemReq, opts ...grpc.CallOption) (*SubsysStatus, error)
 	// Deletes a subsystem
@@ -133,6 +137,8 @@ type GatewayClient interface {
 	NamespaceDeleteHost(ctx context.Context, in *NamespaceDeleteHostReq, opts ...grpc.CallOption) (*ReqStatus, error)
 	// Unpins a namespace load balancing group
 	NamespaceUnpin(ctx context.Context, in *NamespaceUnpinReq, opts ...grpc.CallOption) (*ReqStatus, error)
+	// Set KV-exec allow list for KV namespace
+	NamespaceSetKvExecAllowlist(ctx context.Context, in *NamespaceSetKvExecAllowlistReq, opts ...grpc.CallOption) (*ReqStatus, error)
 	// Adds a host to a subsystem
 	AddHost(ctx context.Context, in *AddHostReq, opts ...grpc.CallOption) (*ReqStatus, error)
 	// Removes a host from a subsystem
@@ -195,6 +201,16 @@ func (c *gatewayClient) NamespaceAdd(ctx context.Context, in *NamespaceAddReq, o
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(NsidStatus)
 	err := c.cc.Invoke(ctx, Gateway_NamespaceAdd_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gatewayClient) NamespaceAddKv(ctx context.Context, in *NamespaceAddKvReq, opts ...grpc.CallOption) (*NsidStatus, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(NsidStatus)
+	err := c.cc.Invoke(ctx, Gateway_NamespaceAddKv_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -435,6 +451,16 @@ func (c *gatewayClient) NamespaceUnpin(ctx context.Context, in *NamespaceUnpinRe
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ReqStatus)
 	err := c.cc.Invoke(ctx, Gateway_NamespaceUnpin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gatewayClient) NamespaceSetKvExecAllowlist(ctx context.Context, in *NamespaceSetKvExecAllowlistReq, opts ...grpc.CallOption) (*ReqStatus, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReqStatus)
+	err := c.cc.Invoke(ctx, Gateway_NamespaceSetKvExecAllowlist_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -687,6 +713,8 @@ func (c *gatewayClient) SetGatewayIoStatsMode(ctx context.Context, in *SetGatewa
 type GatewayServer interface {
 	// Creates a namespace from an RBD image
 	NamespaceAdd(context.Context, *NamespaceAddReq) (*NsidStatus, error)
+	// Creates a KV namespace from an RBD image
+	NamespaceAddKv(context.Context, *NamespaceAddKvReq) (*NsidStatus, error)
 	// Creates a subsystem
 	CreateSubsystem(context.Context, *CreateSubsystemReq) (*SubsysStatus, error)
 	// Deletes a subsystem
@@ -735,6 +763,8 @@ type GatewayServer interface {
 	NamespaceDeleteHost(context.Context, *NamespaceDeleteHostReq) (*ReqStatus, error)
 	// Unpins a namespace load balancing group
 	NamespaceUnpin(context.Context, *NamespaceUnpinReq) (*ReqStatus, error)
+	// Set KV-exec allow list for KV namespace
+	NamespaceSetKvExecAllowlist(context.Context, *NamespaceSetKvExecAllowlistReq) (*ReqStatus, error)
 	// Adds a host to a subsystem
 	AddHost(context.Context, *AddHostReq) (*ReqStatus, error)
 	// Removes a host from a subsystem
@@ -795,6 +825,9 @@ type UnimplementedGatewayServer struct{}
 
 func (UnimplementedGatewayServer) NamespaceAdd(context.Context, *NamespaceAddReq) (*NsidStatus, error) {
 	return nil, status.Error(codes.Unimplemented, "method NamespaceAdd not implemented")
+}
+func (UnimplementedGatewayServer) NamespaceAddKv(context.Context, *NamespaceAddKvReq) (*NsidStatus, error) {
+	return nil, status.Error(codes.Unimplemented, "method NamespaceAddKv not implemented")
 }
 func (UnimplementedGatewayServer) CreateSubsystem(context.Context, *CreateSubsystemReq) (*SubsysStatus, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateSubsystem not implemented")
@@ -867,6 +900,9 @@ func (UnimplementedGatewayServer) NamespaceDeleteHost(context.Context, *Namespac
 }
 func (UnimplementedGatewayServer) NamespaceUnpin(context.Context, *NamespaceUnpinReq) (*ReqStatus, error) {
 	return nil, status.Error(codes.Unimplemented, "method NamespaceUnpin not implemented")
+}
+func (UnimplementedGatewayServer) NamespaceSetKvExecAllowlist(context.Context, *NamespaceSetKvExecAllowlistReq) (*ReqStatus, error) {
+	return nil, status.Error(codes.Unimplemented, "method NamespaceSetKvExecAllowlist not implemented")
 }
 func (UnimplementedGatewayServer) AddHost(context.Context, *AddHostReq) (*ReqStatus, error) {
 	return nil, status.Error(codes.Unimplemented, "method AddHost not implemented")
@@ -975,6 +1011,24 @@ func _Gateway_NamespaceAdd_Handler(srv interface{}, ctx context.Context, dec fun
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(GatewayServer).NamespaceAdd(ctx, req.(*NamespaceAddReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Gateway_NamespaceAddKv_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(NamespaceAddKvReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GatewayServer).NamespaceAddKv(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Gateway_NamespaceAddKv_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GatewayServer).NamespaceAddKv(ctx, req.(*NamespaceAddKvReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1407,6 +1461,24 @@ func _Gateway_NamespaceUnpin_Handler(srv interface{}, ctx context.Context, dec f
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(GatewayServer).NamespaceUnpin(ctx, req.(*NamespaceUnpinReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Gateway_NamespaceSetKvExecAllowlist_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(NamespaceSetKvExecAllowlistReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GatewayServer).NamespaceSetKvExecAllowlist(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Gateway_NamespaceSetKvExecAllowlist_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GatewayServer).NamespaceSetKvExecAllowlist(ctx, req.(*NamespaceSetKvExecAllowlistReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1855,6 +1927,10 @@ var Gateway_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Gateway_NamespaceAdd_Handler,
 		},
 		{
+			MethodName: "namespace_add_kv",
+			Handler:    _Gateway_NamespaceAddKv_Handler,
+		},
+		{
 			MethodName: "create_subsystem",
 			Handler:    _Gateway_CreateSubsystem_Handler,
 		},
@@ -1949,6 +2025,10 @@ var Gateway_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "namespace_unpin",
 			Handler:    _Gateway_NamespaceUnpin_Handler,
+		},
+		{
+			MethodName: "namespace_set_kv_exec_allowlist",
+			Handler:    _Gateway_NamespaceSetKvExecAllowlist_Handler,
 		},
 		{
 			MethodName: "add_host",
